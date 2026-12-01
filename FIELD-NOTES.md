@@ -8,6 +8,10 @@
 
 **August 7.** The 8B voice run ended with validation loss at 2.575, down from 3.098. The material sounded like the way I talk to a chatbot. For the next run I'd hold back some writing from the setting where I actually want the voice to work, then read the replies blind before choosing a checkpoint. [Training notebook](training/README.md)
 
+<a name="august-21"></a>
+
+**August 21.** Two dreams an hour apart paired a video I’d saved about nineteen ways to use Claude with a job-board idea I’d shelved. The first compared the advantage the video promised with what someone looking for work could actually use. When I read them side by side, the nineteen keys in the first dream had become nineteen tools in the second. Each reflection also cited a journal entry CREATURE had written that morning. That evening I changed the selector to exclude its own dream journals and skip notes it had picked in recent cycles. [Seed selection](memory/src/dream-seeding.ts) · [Recent cycles](daemon/daemon.ts)
+
 **November 30.** The last entry that month landed at 21:59. When I counted records tagged `dream-journal` on December 1, I found 220 in September, 227 in October and 275 in November. That’s 722 entries across 83 dates. Of those entries, 549 had a dream narrative. The writer could also save a template when generation failed. I can count what the Mac wrote. I don’t have a reliable count of the connections I kept. [Journal writer](memory/src/dream-journal.ts) · [How I graded a pair](memory/src/dream-seeding.ts)
 
 The first three entries come from the ForgeFrame development history (`db1a0e4`, `bb0c754`, and `9f3a938`). The monthly figures are aggregate counts from the local December 1 inventory.

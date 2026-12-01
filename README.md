@@ -7,7 +7,7 @@ I wanted to leave my Mac alone for a week and come back to a thought neither of 
 | Experiment | What happened |
 | --- | --- |
 | **[Personal memory](memory/README.md#replay-a-correction)** | I kept notes and corrections in a local graph. In a replay of 48 hourly searches, an old claim came back marked current. Its correction was still in SQLite. |
-| **[Sleep](memory/README.md#run-the-fixed-example)** | While the Mac was idle, a local model read pairs of notes from different parts of the graph. A focus from one dream could change which pair it read next. |
+| **[Sleep](memory/README.md#run-the-fixed-example)** | While the Mac was idle, a local model read pairs of notes from different parts of the graph. A focus from one dream could change which pair it read next. [What happened when the same notes came back](FIELD-NOTES.md#august-21) |
 | **[Local fine-tuning](training/README.md)** | I ran three LoRA experiments. The 8B model’s validation loss fell. When I read the replies blind, I recognized **how I talk to a chatbot**. |
 
 **[Run the memory experiment](memory/README.md#replay-a-correction).** From the repo root with Node 24 installed:
