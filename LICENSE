@@ -1,7 +1,8 @@
 License scope
 
-ForgeFrame's memory library and the ForgeFrame server excerpt retain their
-original MIT notices in memory/LICENSE and daemon/LICENSE respectively.
+ForgeFrame's memory library retains its MIT notice in memory/LICENSE.
+The daemon excerpt and system/seam.ts are from the MIT-licensed server
+package. Its original notice is in daemon/LICENSE.
 The artwork retains the terms documented in
 cockpit/. Other first-party materials are provided for inspection. No additional
 license grant for those materials is made by this snapshot.

@@ -17,10 +17,15 @@ export class MemoryStore {
   constructor(config: Partial<MemoryConfig> = {}) {
     this._config = { ...DEFAULT_CONFIG, ...config };
     this._db = new Database(this._config.dbPath);
-    this._db.pragma('journal_mode = WAL');
-    this._db.pragma('foreign_keys = ON');
-    this._db.pragma('busy_timeout = 5000');
-    this._init();
+    try {
+      this._db.pragma('busy_timeout = 5000');
+      this._db.pragma('journal_mode = WAL');
+      this._db.pragma('foreign_keys = ON');
+      this._init();
+    } catch (error) {
+      this._db.close();
+      throw error;
+    }
   }
 
   private static readonly SCHEMA_VERSION = 11;
@@ -172,15 +177,25 @@ export class MemoryStore {
   };
 
   private _init(): void {
-    const currentVersion = (this._db.pragma('user_version', { simple: true }) as number) ?? 0;
+    this.writeTransaction(() => {
+      const version = this._db.pragma('user_version', { simple: true }) as number;
+      if (version > MemoryStore.SCHEMA_VERSION) {
+        throw new Error(`This database uses newer schema version ${version}.`);
+      }
+      for (let v = version + 1; v <= MemoryStore.SCHEMA_VERSION; v++) {
+        const migration = MemoryStore.MIGRATIONS[v];
+        if (!migration) throw new Error(`Missing migration for version ${v}`);
+        this._db.exec(migration);
+      }
+      if (version < MemoryStore.SCHEMA_VERSION) {
+        this._db.pragma(`user_version = ${MemoryStore.SCHEMA_VERSION}`);
+      }
+    });
+  }
 
-    for (let v = currentVersion + 1; v <= MemoryStore.SCHEMA_VERSION; v++) {
-      const migration = MemoryStore.MIGRATIONS[v];
-      if (!migration) throw new Error(`Missing migration for version ${v}`);
-      this._db.exec(migration);
-    }
-
-    this._db.pragma(`user_version = ${MemoryStore.SCHEMA_VERSION}`);
+  /** Acquire SQLite's write lock before checking state that a write depends on. */
+  writeTransaction<T>(operation: () => T): T {
+    return this._db.transaction(operation).immediate();
   }
 
   create(input: MemoryCreateInput): Memory {

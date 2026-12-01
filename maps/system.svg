@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 486" width="820" height="486" role="img" aria-labelledby="title desc">
+  <title id="title">From session to memory</title>
+  <desc id="desc">Chronicle picks up a finished coding session on its off-hours run. It distills findings through the spine’s local_generate call and deposits them through the MCP memory_save tool into ForgeFrame’s SQLite store. The pressure-driven daemon reads and writes the same store. NREM maintains the graph and REM can propose a seed pair and save a separate journal record. Cockpit reads journal records over HTTP. A human can independently grade a proposed pair in Cockpit, where fire creates a related edge in the graph. If the self-model is enabled, nextFocus can reorder the next eligible seed shortlist.</desc>
+  <style>
+    :root {
+      --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
+      --ink: #20251b; --label: #4b5343; --line: #626d54; --rule: #858f74;
+      --violet: #5d398a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #262922; --olive: #1c2119; --glass: #30352b; --rail: #4f5944;
+        --ink: #f2f0e7; --label: #d1d7c4; --line: #aeb99d; --rule: #78846a;
+        --violet: #d8baff;
+      }
+    }
+    .paper { stop-color: var(--paper); }
+    .olive { stop-color: var(--olive); }
+    .sheet { fill: url(#sheet); stroke: var(--rail); }
+    .store { fill: var(--glass); stroke: var(--rail); }
+    .rule, .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .rule { stroke: var(--rule); }
+    .wire { stroke: var(--line); stroke-width: 1.65; }
+    .intent { stroke: var(--violet); }
+    text { fill: var(--ink); }
+    .title { font: 48px Georgia, serif; letter-spacing: -1.6px; }
+    .head { font: 600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .note { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--label); }
+    .code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .phase { font: 600 15px ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: 2px; fill: var(--label); }
+    .focus { fill: var(--violet); }
+  </style>
+  <defs>
+    <linearGradient id="sheet" x2="1" y2="1">
+      <stop class="paper"/><stop offset="1" class="olive"/>
+    </linearGradient>
+  </defs>
+
+  <rect class="sheet" x=".5" y=".5" width="819" height="485" rx="14"/>
+  <text class="title" x="37" y="71">From session to memory</text>
+
+  <text class="phase" x="39" y="111">CREATURE</text>
+  <path class="rule" d="M135 106H780"/>
+  <text class="head" x="39" y="151">Finished session</text>
+  <text class="note" x="39" y="176">Coding transcript</text>
+  <path class="wire" d="M233 145h42m-7-5 7 5-7 5"/>
+  <text class="head" x="300" y="151">Chronicle</text>
+  <text class="note" x="300" y="176">Distills on its off-hours run</text>
+  <text class="note" x="300" y="199"><tspan class="code">local_generate</tspan> via spine</text>
+  <path class="wire" d="M521 145h42m-7-5 7 5-7 5"/>
+  <text class="head" x="588" y="151">Deposit findings</text>
+  <text class="note code" x="588" y="176">MCP memory_save</text>
+  <path class="wire" d="M680 190V226m-5-7 5 7 5-7"/>
+
+  <rect class="store" x="39" y="228" width="741" height="60" rx="6"/>
+  <text class="head" x="58" y="264">ForgeFrame SQLite</text>
+  <text class="note" x="760" y="264" text-anchor="end">Shared memory graph and journal records</text>
+
+  <path class="wire" d="M121 290v36m-5-7 5 7 5-7m31 7v-36m-5 7 5-7 5 7"/>
+  <path class="wire" d="M414 290v36m-5-7 5 7 5-7"/>
+  <path class="wire" d="M652 290v36m-5-7 5 7 5-7"/>
+  <path class="wire intent" d="M681 326v-36m-5 7 5-7 5 7"/>
+
+  <text class="phase" x="39" y="353">DAEMON</text>
+  <path class="rule" d="M115 348H273"/>
+  <text class="phase" x="300" y="353">COCKPIT VIA HTTP</text>
+  <path class="rule" d="M486 348H780"/>
+
+  <text class="head" x="39" y="387">NREM / REM</text>
+  <text class="note" x="39" y="412">Runs as sleep pressure rises</text>
+  <text class="head" x="300" y="387">Read journal</text>
+  <text class="note code" x="300" y="412">GET /api/dream/journal</text>
+  <text class="head" x="588" y="387">Grade seed pair</text>
+  <text class="note" x="588" y="412">Human grades the proposal</text>
+  <text class="note focus" x="588" y="436"><tspan class="code">fire</tspan> adds a <tspan class="code">related</tspan> edge</text>
+
+  <text class="note" x="39" y="461">Optional <tspan class="code focus">nextFocus</tspan> reorders the next eligible seed shortlist.</text>
+</svg>

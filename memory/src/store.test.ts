@@ -1,6 +1,42 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import Database from 'better-sqlite3';
 import { MemoryStore } from './store.js';
 import { TRIM_TAGS, CONSTITUTIONAL_TAGS, DEFAULT_CONFIG } from './types.js';
+
+describe('MemoryStore schema migrations', () => {
+  let directory: string;
+  let dbPath: string;
+  let inspection: Database.Database;
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'creature-migration-'));
+    dbPath = join(directory, 'notebook.sqlite');
+    inspection = new Database(dbPath);
+  });
+
+  afterEach(() => {
+    inspection.close();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it('rolls back earlier steps when a later migration fails', () => {
+    inspection.exec('CREATE TABLE memories (tags TEXT, sensitivity TEXT)');
+    inspection.pragma('user_version = 8');
+    expect(() => new MemoryStore({ dbPath })).toThrow(/duplicate column name: sensitivity/);
+    const columns = inspection.pragma('table_info(memories)') as { name: string }[];
+    expect(columns.map(column => column.name)).toEqual(['tags', 'sensitivity']);
+    expect(inspection.pragma('user_version', { simple: true })).toBe(8);
+  });
+
+  it('preserves a newer file’s schema version', () => {
+    inspection.pragma('user_version = 99');
+    expect(() => new MemoryStore({ dbPath })).toThrow(/newer schema version 99/);
+    expect(inspection.pragma('user_version', { simple: true })).toBe(99);
+  });
+});
 
 describe('MemoryStore', () => {
   let store: MemoryStore;
