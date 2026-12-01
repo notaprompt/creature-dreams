@@ -17,6 +17,12 @@ Run `pairs` again to get the current shortlist. `fire 1` keeps the first pair on
 
 The notebook stores its SQLite file in this directory as `creature-notebook.sqlite`. To keep a separate notebook, run `npm start -- /path/to/folder`. A new folder starts empty. The original daemon’s home-directory curriculum export is disabled here.
 
+## Replay a correction
+
+Run `npm run replay:correction` after `npm ci`. Sam corrected a guess about Friday travel. The probe opens two in-memory SQLite databases and asks both about Bell Yard every simulated hour for two days. Each search retrieves the old claim and a customer request. The correction uses different words.
+
+With Hebbian recall disabled, the old claim's validity stays at 0. With it enabled, the link marking the claim as superseded weakens on each recall and eventually gets pruned. The next lookup reports validity 1. The old row still holds the ID of its replacement. The test pins that disagreement in the October engine. [Replay](src/correction-recall.test.ts) · [Retrieval](src/retrieval.ts) · [Edge updates](src/hebbian.ts)
+
 ## Run the fixed example
 
 The example uses the same fictional field project as the [cockpit](../cockpit/). It adds a print proof to the recorder test and map legend. A field rule and a previous dream share tags with the supplied focus, but both stay out of the shortlist. You can see the focus change which two observations come up first, then grade that pair.

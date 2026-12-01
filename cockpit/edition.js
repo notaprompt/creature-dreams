@@ -2,33 +2,34 @@
   'use strict';
   const data = window.CreatureEdition;
   if (!data || !data.records.length) return;
-  const records = [...data.records];
-  const byId = new Map(records.map((record) => [record.id, record]));
-  function updateMorningRecord(record) {
-    const id = 'morning-verdict';
-    const index = records.findIndex((item) => item.id === id);
-    if (index !== -1) records.splice(index, 1);
-    byId.delete(id);
-    if (record && record.id === id) {
-      records.unshift(record);
-      byId.set(id, record);
-    }
+  const records=[];
+  const byId=new Map();
+  function refreshRecords() {
+    const additions=[...window.CreatureDecisions.receipts(), ...window.CreatureVoice.receipts(), window.CreatureTomorrow.record()].filter(Boolean);
+    records.splice(0,records.length,...additions,...data.records);
+    byId.clear();
+    for(const record of records) byId.set(record.id,record);
   }
-  updateMorningRecord(window.CreatureTomorrow?.record?.());
-  document.addEventListener('creature:future', (event) => {
-    updateMorningRecord(event.detail?.record);
-    showSignal();
-  });
+  refreshRecords();
+  for(const type of ['creature:future','creature:decisions','creature:voice']) {
+    document.addEventListener(type,()=>{
+      refreshRecords();
+      showSignal();
+      if (type === 'creature:decisions' && current === 'pulse') heartbeat();
+      if (type === 'creature:decisions' && current === 'today') render();
+    });
+  }
   const groups = [
-    ['Den', 'den', 'pulse', 'keeper', 'tomorrow'],
-    ['Brain', 'brain', 'graph-of-me', 'connections', 'memory', 'wall'],
+    ['Today', 'today', 'voice', 'pulse', 'judgment'],
+    ['Den', 'den', 'keeper', 'tomorrow'],
+    ['Brain', 'brain', 'graph-of-me', 'portrait', 'connections', 'memory', 'wall'],
     ['Self', 'dreamer', 'interoception', 'model', 'lora'],
     ['Journal', 'journal', 'dreams', 'lessons'],
-    ['Judgment', 'judgment', 'spine'],
+    ['Judgment', 'judgment', 'guardian', 'spine'],
     ['Inbox', 'email', 'apps', 'herald', 'ledger'],
   ];
   const names = {
-    den: 'Den',
+    today:'Today',voice:'Conversations',portrait:'Sam’s profile',guardian:'Guardian case',reference:'Reference history',den: 'Den',
     tomorrow: 'Next morning',
     pulse: 'Heartbeat',
     keeper: 'Keeper',
@@ -72,13 +73,17 @@
       : '';
   const recordLinks = (ids) =>
     '<div class="record-links">' + ids.map(recordLink).join('') + '</div>';
+  const referenceLinks = (refs) =>
+    '<div class="record-links">' + refs.map((ref) =>
+      '<a href="#reference/' + encodeURIComponent(ref) + '">' + esc(ref) + '</a>'
+    ).join('') + '</div>';
   const sources = (list) =>
     '<div class="entry-list">' +
     list
       .map(
         (r) =>
           '<a class="entry-row" href="#record/' +
-          r.id +
+          encodeURIComponent(r.id) +
           '"><span class="entry-date">' +
           day(r.date) +
           '</span><span><small>' +
@@ -93,31 +98,8 @@
     '<section class="desk-section"><h2>' + esc(title) + '</h2>' + body + '</section>';
   const links = (...ids) =>
     '<div class="record-links">' + ids.map((id) => roomLink(id)).join('') + '</div>';
-  const questions = [
-    {
-      id: 'pilot',
-      title: 'Who can cover Bell Yard on Friday?',
-      why: 'Inez asked for an install window. The 3:18 train is already booked.',
-      from: ['pilot-window', 'friday-train'],
-      next: 'handoff-decision',
-    },
-    {
-      id: 'deposit',
-      title: 'Which deposit was for the house?',
-      why: 'A studio payment and the heat-pump deposit landed in the same week. They belong in different books.',
-      from: ['studio-payment', 'pump-deposit'],
-      next: 'deposit-correction',
-    },
-    {
-      id: 'recorder',
-      title: 'Where is the studio microphone?',
-      why: 'It went out for the shore survey. The loan and return notes are both here.',
-      from: ['mic-loan', 'mic-return'],
-      next: 'recorder-note',
-    },
-  ];
   const key = 'creature-edition.sam.1';
-  let sim = { tick: 0, available: 1, pause: false, answers: {}, later: {} };
+  let sim = { tick: 0, pause: false, later: {} };
   try {
     const saved = JSON.parse(sessionStorage.getItem(key));
     if (
@@ -125,16 +107,12 @@
       Number.isSafeInteger(saved.tick) &&
       saved.tick >= 0 &&
       saved.tick < 1e8 &&
-      typeof saved.answers === 'object' &&
-      saved.answers &&
       typeof saved.later === 'object' &&
       saved.later
     ) {
       sim = {
         tick: saved.tick,
-        available: Math.min(questions.length, 1 + Math.floor(saved.tick / 3)),
         pause: saved.pause === true,
-        answers: saved.answers,
         later: saved.later,
       };
     }
@@ -145,11 +123,11 @@
     } catch {}
   };
   const pending = () =>
-    questions
-      .slice(0, sim.available)
-      .filter((q) => !sim.answers[q.id] && !(sim.later[q.id] > sim.tick));
+    window.CreatureDecisions.ranked()
+      .filter((q) => !(sim.later[q.id] > sim.tick))
+      .slice(0, 1 + Math.floor(sim.tick / 3));
   const stamp = () =>
-    new Date(Date.UTC(2026, 9, 8, 7, 12, sim.tick * 5)).toISOString().slice(11, 19);
+    new Date(Date.UTC(2026, 9, 8, 9, 12, sim.tick * 5)).toISOString().slice(11, 19);
   let current = '',
     currentRecord = '',
     cleanup,
@@ -171,13 +149,13 @@
       .join('');
   function pulseActions(q) {
     return (
-      '<div class="desk-actions"><button data-answer="keep" data-q="' +
+      '<div class="desk-actions"><button data-answer="handled" data-q="' +
       q.id +
-      '">Keep for review</button><button data-answer="later" data-q="' +
+      '">Mark handled</button><button data-answer="later" data-q="' +
       q.id +
       '">Ask next beat</button><button data-answer="dismiss" data-q="' +
       q.id +
-      '">Dismiss</button></div>'
+      '">Dismiss</button> ' + roomLink('judgment', 'Open judgment desk') + '</div>'
     );
   }
   function showSignal() {
@@ -195,7 +173,7 @@
         '</div>'
       : '';
     const roomSignal =
-      current === 'den'
+      current === 'den' || current === 'today'
         ? '<div class="signal-item"><small>Last dream</small><h3>' +
           recordLink('install-dream') +
           '</h3><p>The pilot request and the train showed up together overnight.</p>' +
@@ -216,11 +194,21 @@
       signal.innerHTML = signalMarkup;
       signal.dataset.markup = signalMarkup;
     }
-    $('beat-count').textContent = stamp() + ' · ' + pending().length + ' open';
+    $('beat-count').textContent = stamp() + ' · ' + pending().length + ' waiting';
+    const denPaper = document.querySelector('.den-paper');
+    if (denPaper.dataset.question !== (q?.id || 'clear')) {
+      denPaper.querySelector('.edition-kicker').textContent = q ? q.area + ' · judgment desk' : 'Judgment desk';
+      denPaper.querySelector('h2').textContent = q?.title || 'A clear desk';
+      denPaper.querySelector('p').textContent = q?.reason || 'There’s nothing waiting on this beat.';
+      const action = denPaper.querySelector('.room-action');
+      action.href = '#judgment';
+      action.textContent = 'Open judgment desk ↗';
+      denPaper.dataset.question = q?.id || 'clear';
+    }
     const denSignals =
       '<div><small>Question</small><a href="#pulse">' +
       esc(q ? q.title : 'Read the heartbeat log') +
-      ' ↗</a></div><div><small>Inbox</small><a href="#record/pilot-window">Inez at Bell Yard ↗</a></div><div><small>Sample sources</small><a href="#apps">Connected apps ↗</a></div>';
+      ' ↗</a></div><div><small>Inbox</small><a href="#email">Open correspondence ↗</a></div><div><small>Sample sources</small><a href="#apps">Connected apps ↗</a></div>';
     if ($('den-signals').dataset.markup !== denSignals) {
       $('den-signals').innerHTML = denSignals;
       $('den-signals').dataset.markup = denSignals;
@@ -229,8 +217,9 @@
   }
   function heartbeat() {
     const appSuggestions = window.CreatureApps.suggestions();
+    const receipts = window.CreatureDecisions.receipts();
     content.innerHTML =
-      '<div class="desk-intro"><div class="edition-kicker">Replay clock · five seconds per beat</div><p>Three questions arrive over the first six beats.</p><div class="pulse-display"><span class="beat-dot"></span><strong>' +
+      '<div class="desk-intro"><div class="edition-kicker">Replay clock · five seconds per beat</div><p>The first question comes from your judgment desk. There’s room for another every three beats.</p><div class="pulse-display"><span class="beat-dot"></span><strong>' +
       stamp() +
       '</strong><span>Beat ' +
       sim.tick +
@@ -242,12 +231,12 @@
         pending()
           .map(
             (q) =>
-              '<article class="ask"><small>Proposed by the familiar</small><h3>' +
+              '<article class="ask"><small>' + (q.status === 'low' ? 'Low priority' : 'Open question') + '</small><h3>' +
               esc(q.title) +
               '</h3><p>' +
-              esc(q.why) +
+              esc(q.reason) +
               '</p>' +
-              recordLinks(q.from) +
+              recordLinks(q.links) +
               pulseActions(q) +
               '</article>',
           )
@@ -255,19 +244,10 @@
       ) +
       sub(
         'Decisions',
-        questions
-          .filter((q) => sim.answers[q.id] || sim.later[q.id] > sim.tick)
-          .map(
-            (q) =>
-              '<div class="decision-line"><strong>' +
-              esc(q.title) +
-              '</strong><span>' +
-              esc(sim.answers[q.id] || 'Snoozed for one beat') +
-              '</span>' +
-              (sim.answers[q.id] === 'Kept for review' ? recordLinks([q.next]) : '') +
-              '</div>',
-          )
-          .join('') || '<p>Your decisions will appear here for this tab.</p>',
+        (receipts.length ? sources(receipts) : '') +
+        window.CreatureDecisions.ranked().filter(q => sim.later[q.id] > sim.tick).map(q =>
+          '<div class="decision-line"><strong>' + esc(q.title) + '</strong><span>Snoozed for one beat</span></div>'
+        ).join('') || '<p>Your decisions will appear here for this tab.</p>',
       ) +
       sub(
         'From your apps',
@@ -291,7 +271,6 @@
       .map((q) => q.id)
       .join(',');
     sim.tick += 1;
-    sim.available = Math.min(questions.length, 1 + Math.floor(sim.tick / 3));
     persist();
     const focus = document.activeElement;
     const previous = focus?.dataset.beat;
@@ -325,7 +304,7 @@
     const areas = [...new Set(choices.map((record) => record.area || 'Fieldwork'))].sort();
     content.innerHTML =
       (intro ? '<p class="desk-intro">' + esc(intro) + '</p>' : '') +
-      '<div class="archive-search"><label for="record-search">Find a record</label><input id="record-search" type="search" placeholder="Title, passage or tag"><label for="record-area">Area</label><select id="record-area"><option value="">All areas</option>' +
+      '<div class="archive-search"><label for="record-search">Find a record</label><input id="record-search" type="search" placeholder="Title, passage, source or reference"><label for="record-area">Area</label><select id="record-area"><option value="">All areas</option>' +
       areas.map((area) => '<option>' + esc(area) + '</option>').join('') +
       '</select><span id="match-count"></span></div><div id="search-results"></div>';
     const field = $('record-search'),
@@ -335,19 +314,46 @@
       const matches = choices.filter(
         (record) =>
           (!select.value || select.value === (record.area || 'Fieldwork')) &&
-          [record.title, record.body, record.kind, record.area, ...record.tags]
+          [record.id, record.title, record.body, record.kind, record.area, record.sourceApp,
+            record.provenance, record.visibility, record.status, record.account,
+            ...(record.references || []), ...record.tags]
             .join(' ')
             .toLowerCase()
             .includes(query),
       );
       $('match-count').textContent = matches.length + ' of ' + choices.length;
+      const refs = query ? [...new Set(matches.flatMap(record => record.references || []))]
+        .filter(ref => ref.toLowerCase().includes(query)) : [];
       $('search-results').innerHTML = matches.length
-        ? sources(matches)
+        ? (refs.length ? sub('Reference history', referenceLinks(refs)) : '') + sources(matches)
         : '<p class="desk-intro">No matching records.</p>';
     }
     field.addEventListener('input', filter);
     select.addEventListener('change', filter);
     filter();
+  }
+  function readReference(id) {
+    const query = id.trim().toLowerCase();
+    const matches = records.filter(record => record.references?.some(ref => ref.toLowerCase() === query))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!matches.length) {
+      content.innerHTML = '<p>No record in this edition carries that reference.</p>' + links('journal');
+      return;
+    }
+    $('room-title').textContent = matches[0].references.find(ref => ref.toLowerCase() === query);
+    const currentSources = matches.filter(record => record.status === 'current' &&
+      !records.some(other => other.supersedes === record.id));
+    content.innerHTML =
+      (currentSources.length ? sub('Current document', sources(currentSources)) : '') +
+      sub('Reference history', matches.map(record => {
+        const changed = records.filter(other => other.supersedes === record.id);
+        return '<article class="ask"><small>' + esc([day(record.date), record.sourceApp, record.status]
+          .filter(Boolean).join(' · ')) + '</small><h3>' + recordLink(record.id) +
+          '</h3><p>' + esc(record.body) + '</p>' +
+          (record.supersedes ? '<p>Updates ' + recordLink(record.supersedes) + '</p>' : '') +
+          changed.map(next => '<p>Updated by ' + recordLink(next.id) + '</p>').join('') +
+          '</article>';
+      }).join('')) + links('journal');
   }
   function readRecord(r) {
     if (!r) {
@@ -356,6 +362,8 @@
     }
     $('room-title').textContent = r.title;
     const incoming = records.filter((t) => t.links.includes(r.id) && !r.links.includes(t.id));
+    const updates = records.filter(t => t.supersedes === r.id);
+    const metadata = [r.sourceApp, r.status, r.visibility, r.account].filter(Boolean);
     content.innerHTML =
       '<article class="record-sheet"><div class="sheet-byline">' +
       esc(day(r.date)) +
@@ -365,16 +373,23 @@
       esc(r.body) +
       '</blockquote><div class="tag-line">' +
       r.tags.map(esc).join(' &nbsp; / &nbsp; ') +
-      '</div></article>' +
+      '</div>' +
+      (metadata.length ? '<p class="byline">' + metadata.map(esc).join(' · ') + '</p>' : '') +
+      '</article>' +
+      (r.references?.length ? sub('Reference history', referenceLinks(r.references)) : '') +
+      (r.supersedes ? sub('Updates an earlier record', recordLinks([r.supersedes])) : '') +
+      (updates.length ? sub('Updated by', recordLinks(updates.map(t => t.id))) : '') +
       (r.links.length ? sub('Linked in this record', recordLinks(r.links)) : '') +
       (incoming.length
         ? sub('Where it came up again', recordLinks(incoming.map((t) => t.id)))
         : '') +
-      links('brain', 'journal');
+      '<div class="record-links"><a href="#connections/r/' + encodeURIComponent(r.id) +
+      '">Inspect this memory in the graph</a>' + roomLink('journal') + '</div>';
   }
   function renderCore(room) {
     if (room === 'pulse') return heartbeat();
     if (room === 'record') return readRecord(byId.get(currentRecord));
+    if (room === 'reference') return readReference(currentRecord);
     if (room === 'journal') return archive(null);
     if (room === 'memory')
       return archive(
@@ -454,7 +469,7 @@
     }
   }
   function render() {
-    let raw = location.hash.slice(1) || 'den';
+    let raw = location.hash.slice(1) || 'today';
     const alias = {
       'sound-note': 'record/recorder-note',
       'map-note': 'record/map-note',
@@ -463,20 +478,24 @@
       self: 'dreamer',
       archive: 'journal',
     };
-    raw = alias[raw] || raw;
-    const [target, id] = raw.split('/');
+    if (Object.hasOwn(alias, raw)) raw = alias[raw];
+    const [target,...segments] = raw.split('/');
+    let id = segments[0] || '';
+    try { id = decodeURIComponent(id); } catch { id = ''; }
     if (typeof cleanup === 'function') cleanup();
     cleanup = null;
     selectedSignal = null;
-    currentRecord = id || '';
-    current = rooms.includes(target) ? target : 'den';
+    currentRecord = id;
+    current = rooms.includes(target) ? target : 'today';
+    if (!rooms.includes(target)) {
+      try { history.replaceState(null, '', '#today'); } catch {}
+    }
     document.body.classList.add('edition-ready');
     document.body.dataset.room = current;
-    const r = byId.get(currentRecord);
     const parent =
-      current === 'record'
-        ? groups[3]
-        : groups.find((g) => g.slice(1).includes(current)) || groups[0];
+      ['record','reference'].includes(current)
+        ? groups.find(g=>g[0]==='Journal')
+        : groups.find(g=>g[1]===current) || groups.find((g) => g.slice(1).includes(current)) || groups[0];
     document.querySelectorAll('.sidebar .door').forEach((a) => {
       if (a.hash === '#' + parent[1]) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -494,25 +513,23 @@
       $('room-title').textContent = names[current];
       $('room-tabs').innerHTML = editionNav(parent.slice(1), current);
       content.replaceChildren();
-      if (current === 'tomorrow') cleanup = window.CreatureTomorrow.mount(content, records);
+      if(current==='today') cleanup=window.CreatureToday.mount(content,records);
+      else if(current==='voice') cleanup=window.CreatureVoice.mount(content,records,{compact:false});
+      else if(current==='portrait') cleanup=window.CreaturePortrait.mount(content,records);
+      else if(current==='judgment') cleanup=window.CreatureDecisions.mount(content,records);
+      else if(current==='guardian') cleanup=window.CreatureInnerLife.mount(content,'judgment',records);
+      else if (current === 'tomorrow') cleanup = window.CreatureTomorrow.mount(content, records);
       else if (current === 'apps') cleanup = window.CreatureApps.mount(content, records);
-      else if (current === 'wall' || current === 'brain')
-        cleanup = window.CreatureWall.mount(content, records, { embedded: current === 'brain' });
-      else if (current === 'connections' || current === 'graph-of-me')
-        cleanup = window.CreatureGraphs.mount(
-          content,
-          current === 'connections' ? 'brain' : current,
-          records,
-        );
+      else if (['brain','wall','connections','graph-of-me'].includes(current)) cleanup=window.CreatureAtlasView.mount(content,current,segments,records);
       else if (['model', 'lora', 'keeper', 'spine'].includes(current))
         cleanup = window.CreatureInstruments.mount(content, current, records);
-      else if (['dreams', 'interoception', 'judgment'].includes(current))
+      else if (['dreams', 'interoception'].includes(current))
         cleanup = window.CreatureInnerLife.mount(content, current, records);
       else renderCore(current);
       page.scrollTop = 0;
     }
     showSignal();
-    document.title = 'CREATURE · ' + (current === 'record' && r ? r.title : names[current]);
+    document.title = 'CREATURE · ' + (page.hidden ? names[current] : $('room-title').textContent);
   }
   document.addEventListener('creature:inspect', (e) => {
     selectedSignal = e.detail;
@@ -533,10 +550,12 @@
       content.querySelector('[data-beat="toggle"]').focus();
       return;
     }
-    if (b.dataset.answer && questions.some((q) => q.id === b.dataset.q)) {
+    if (b.dataset.answer && pending().some(q => q.id === b.dataset.q)) {
       const id = b.dataset.q;
       if (b.dataset.answer === 'later') sim.later[id] = sim.tick + 1;
-      else sim.answers[id] = b.dataset.answer === 'keep' ? 'Kept for review' : 'Dismissed';
+      else if (b.dataset.answer === 'handled' || b.dataset.answer === 'dismiss')
+        window.CreatureDecisions.review(id, b.dataset.answer === 'handled' ? 'handled' : 'dismissed');
+      else return;
       persist();
       heartbeat();
       showSignal();

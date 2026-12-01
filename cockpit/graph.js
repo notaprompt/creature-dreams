@@ -10,19 +10,23 @@
     other: 'Other record',
   };
   const roleOf = (record) => {
+    const origin = record.provenance || '';
     if (
       /^(?:fieldworker|Sam)[’']s (judgment|correction|decision|explicit rule)/i.test(
-        record.provenance || '',
+        origin,
       ) ||
-      record.provenance === 'Your choice in the 2027 sketch'
+      origin === 'Your choice in the 2027 sketch'
     )
       return 'judgment';
+    if (record.kind === 'reflection' && origin === 'Sam’s own end-of-day journal') return 'source';
+    if (record.kind === 'research' && /^Herald[’']s reading/.test(origin)) return 'reading';
     switch (record.kind) {
       case 'event':
       case 'email':
       case 'receipt':
       case 'note':
       case 'source':
+      case 'voice-note':
       case 'observation':
       case 'research':
         return 'source';
@@ -63,11 +67,11 @@
     if (role === 'source') return svg('circle', { r: 6.5 });
     return svg('rect', { x: -5.8, y: -5.8, width: 11.6, height: 11.6, rx: 1.2 });
   }
-  function mount(root, mode, input) {
+  function mount(root, mode, input, { allRecords, focusId } = {}) {
     const previous = mounted.get(root);
     if (previous) previous();
     const records = new Map();
-    for (const item of input || []) {
+    for (const item of allRecords || input || []) {
       if (item && typeof item.id === 'string' && !records.has(item.id)) records.set(item.id, item);
     }
     const all = [...records.values()];
@@ -84,12 +88,15 @@
     const focal = all.filter((r) =>
       ['trait', 'reflection', 'principle', 'judgment'].includes(r.kind),
     );
-    const included = profile
+    const page = Array.isArray(allRecords);
+    const included = page
+      ? new Set(input.map((r) => r.id))
+      : profile
       ? new Set(focal.flatMap((r) => [r.id, ...adjacent(r.id)]))
       : new Set(records.keys());
     const pool = all.filter((r) => included.has(r.id));
     const shell = html('section', 'cg-root');
-    shell.setAttribute('aria-label', profile ? 'Graph of Me constellation' : 'Brain constellation');
+    shell.setAttribute('aria-label', profile ? 'Graph of Me constellation' : 'Memory constellation');
     root.replaceChildren(shell);
     if (!pool.length) {
       shell.append(
@@ -143,13 +150,16 @@
     const minus = makeButton('−', 'Zoom out'),
       plus = makeButton('+', 'Zoom in');
     const reset = makeButton('Recenter', 'Reset pan and zoom');
+    if (page) extent.hidden = true;
     const switchRoom = html('a', '', profile ? 'Open Brain ↗' : 'Open Graph of Me ↗');
     switchRoom.href = profile ? '#brain' : '#graph-of-me';
     controls.append(switchRoom);
     const caption = html(
       'p',
       'cg-caption',
-      'Recall lights the selected record, then records one and two links away.',
+      page
+        ? 'Lines connect records on this page. Open a record’s links to follow it further.'
+        : 'Recall lights the selected record, then records one and two links away.',
     );
     const detail = html('section', 'cg-detail');
     detail.setAttribute('aria-label', 'Selected record');
@@ -159,6 +169,7 @@
 
     const preferredKind = profile ? 'trait' : 'dream';
     let selected = (
+      pool.find((r) => r.id === focusId) ||
       pool.find((r) => r.id === (profile ? 'friday-trait' : 'install-dream')) ||
       pool.find((r) => r.kind === preferredKind && adjacent(r.id).length) ||
       pool.find((r) => adjacent(r.id).length) ||
@@ -168,7 +179,7 @@
       previousWidth = 0;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let running = !reduced.matches,
-      whole = !profile && (root.clientWidth || 700) > 490;
+      whole = page || (!profile && (root.clientWidth || 700) > 490);
     let panX = 0,
       panY = 0,
       zoom = 1,
@@ -277,7 +288,14 @@
       const list = html('ul');
       for (const id of ids) {
         const item = html('li');
-        item.append(recordLink(records.get(id)));
+        const neighbor = records.get(id);
+        item.append(recordLink(neighbor));
+        if (page) {
+          const follow = html('a', '', 'Follow links');
+          follow.href = '#connections/r/' + encodeURIComponent(id);
+          follow.setAttribute('aria-label', 'Follow links from ' + neighbor.title);
+          item.append(document.createTextNode(' · '), follow);
+        }
         list.append(item);
       }
       group.append(html('h4', '', caption), list);

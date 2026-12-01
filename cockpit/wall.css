@@ -214,3 +214,78 @@
     font-size: 24px;
   }
 }
+
+.cw-map-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.cw-map-labels button.cw-map-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  max-width: min(23ch, 31cqw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ccbc96;
+  padding: 3px 2px;
+  cursor: pointer;
+  font: 11px/1.35 var(--font-mono, monospace);
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 0 4px #08080c,
+    0 2px 5px #08080c;
+}
+.cw-map-labels button.cw-map-label:is(:hover, :focus-visible),
+.cw-map-labels button.cw-current {
+  color: #fff1bf;
+}
+.cw-sources button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #9f896966;
+  color: #e7d4ac;
+  font: inherit;
+  padding: 1px 0;
+  cursor: pointer;
+}
+.cw-excerpt {
+  display: block;
+  max-width: 57ch;
+  color: #beaf9b;
+}
+.cw-wall[data-level] .cw-info,
+.cw-wall[data-level] .cw-tools,
+.cw-wall[data-level] .cw-nav {
+  z-index: 2;
+}
+.cw-wall[data-level='facets'] .cw-caption,
+.cw-wall[data-level='clusters'] .cw-caption {
+  color: #e8d1a1;
+}
+@container (max-width:600px) {
+  .cw-map-labels button.cw-map-label {
+    max-width: min(19ch, 34cqw);
+    font-size: 10px;
+    min-height: 28px;
+  }
+}
+.cw-wall:is([data-level='facets'], [data-level='clusters']) .cw-map-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.cw-group-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cw-group-count {
+  flex: none;
+}

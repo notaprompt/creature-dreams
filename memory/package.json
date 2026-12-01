@@ -18,6 +18,7 @@
   "scripts": {
     "test": "vitest run && npm run build --silent && node --test notebook.test.mjs",
     "typecheck": "tsc --noEmit",
+    "replay:correction": "vitest run src/correction-recall.test.ts",
     "build": "tsc",
     "start": "npm run build --silent && node notebook.mjs",
     "demo": "npm run build --silent && node example.mjs"

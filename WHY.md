@@ -18,4 +18,4 @@ The sleep-stage names describe the order I gave two software jobs. The pressure 
 
 I wanted to keep the day's particulars in memory and see whether a slower part of the system could learn how I handle them. The journal, cockpit, training runs, and scheduler each became their own project. I ran out of steam trying to do all of them on my own.
 
-If I picked this up tomorrow, I'd start two copies from the same memories, correct an old claim, and run one with self-model feedback enabled. A week later I'd ask both for that claim and blind-grade the connections they surfaced. I want to know whether the extra nights buy anything I would miss.
+The [correction replay](memory/README.md#replay-a-correction) starts two copies from the same three memories. After two simulated days of recall they disagree about whether an old claim is current. I'd like to try the longer version. Correct one claim. Read tomorrow's suggestion, open the example the dream proposed for training, and try a differently worded question after a week. I'd also keep one question the model already got right. Until I've seen those answers side by side I don't know what the extra nights bought me.

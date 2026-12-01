@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'none'; img-src 'self' file: data:; media-src 'self' blob:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>CREATURE · the Den</title>
+    <title>CREATURE · Today</title>
     <link rel="stylesheet" href="cockpit.css" />
     <link rel="stylesheet" href="offline.css" />
     <link rel="stylesheet" href="edition.css" />
@@ -25,13 +25,23 @@
     <link rel="stylesheet" href="wall.css" />
     <script defer src="apps.js"></script>
     <script defer src="wall.js"></script>
+    <link rel="stylesheet" href="portrait.css">
+    <link rel="stylesheet" href="decisions.css">
+    <link rel="stylesheet" href="voice.css">
+    <link rel="stylesheet" href="today.css">
+    <script defer src="atlas.js"></script>
+    <script defer src="atlas-view.js"></script>
+    <script defer src="portrait.js"></script>
+    <script defer src="decisions.js"></script>
+    <script defer src="voice.js"></script>
+    <script defer src="today.js"></script>
     <script defer src="edition.js"></script>
   </head>
   <body>
     <div class="grain"></div>
     <div class="cockpit">
       <aside class="glass sidebar" aria-label="Cockpit rooms">
-        <a class="brand" href="#den">
+        <a class="brand" href="#today">
           <svg class="sigil" viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <g class="s-membrane">
               <circle class="s-ring" cx="24" cy="24" r="21.5" />
@@ -59,6 +69,7 @@
           <div class="nav-label">doors</div>
         </div>
         <nav aria-label="Rooms">
+          <a class="door today-door" href="#today"><span class="door-cap">Today</span></a>
           <a class="door" href="#den"
             ><span class="door-plate"
               ><img class="door-crown" src="plates/niche-arch.png" alt="" /><img

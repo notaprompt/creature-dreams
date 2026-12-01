@@ -2,6 +2,17 @@
 (function () {
   'use strict';
   const mounts = new WeakMap();
+  let wheelLockedUntil = 0;
+  const skyPositions = [
+    [0.52, 0.22, 'bone'],
+    [0.28, 0.42, 'lilac'],
+    [0.76, 0.5, 'rose'],
+    [0.62, 0.69, 'amber'],
+    [0.22, 0.76, 'olive'],
+    [0.84, 0.23, 'lilac'],
+    [0.43, 0.58, 'blue'],
+    [0.43, 0.85, 'bone'],
+  ];
   const colors = {
     amber: [243, 185, 102],
     rose: [226, 145, 160],
@@ -221,9 +232,28 @@
   function mount(root, records, options = {}) {
     mounts.get(root)?.();
     const embedded = Boolean(options.embedded);
+    const level = options.level;
+    const layeredView = ['facets', 'clusters', 'records'].includes(level);
+    const aggregate = level === 'facets' || level === 'clusters';
+    const noun = level === 'facets' ? 'region' : 'topic';
     const byId = new Map((records || []).filter((r) => r?.id).map((r) => [r.id, r]));
     const wall = element('section', 'cw-wall' + (embedded ? ' cw-embedded' : ''));
     wall.setAttribute('aria-label', 'Memory wall');
+    if (layeredView) wall.dataset.level = level;
+    const catalog = new Map(
+      [
+        ...(options.allRecords || window.CreatureEdition?.records || []),
+        ...(window.CreatureDecisions?.receipts?.() || []),
+        ...byId.values(),
+      ].map((record) => [record.id, record]),
+    );
+    const incomingById = new Map();
+    if (level === 'records')
+      for (const record of catalog.values())
+        for (const id of record.links || []) {
+          if (!incomingById.has(id)) incomingById.set(id, []);
+          incomingById.get(id).push(record.id);
+        }
     wall.tabIndex = -1;
     root.replaceChildren(wall);
     if (!byId.size) {
@@ -239,9 +269,13 @@
       anchor('#connections', 'Inspect memories'),
     );
     const picker = element('select', 'cw-picker');
-    picker.setAttribute('aria-label', 'Choose a record');
+    picker.setAttribute('aria-label', aggregate ? 'Choose a ' + noun : 'Choose a record');
     for (const r of byId.values()) picker.add(new Option(r.title || r.id, r.id));
-    const pickLabel = element('label', 'cw-pick', 'Records ▾');
+    const pickLabel = element(
+      'label',
+      'cw-pick',
+      aggregate ? (level === 'facets' ? 'Regions ▾' : 'Topics ▾') : 'Records ▾',
+    );
     pickLabel.append(picker);
     nav.append(pickLabel);
     const info = element('div', 'cw-info'),
@@ -255,7 +289,7 @@
     wall.append(canvas, nav, info, tools, status);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const seq = chapters.filter((id) => byId.has(id));
-    let selected = seq[0] || byId.keys().next().value,
+    let selected = byId.has(options.focusId) ? options.focusId : seq[0] || byId.keys().next().value,
       playing = !reduced.matches,
       focus = false,
       disposed = false,
@@ -275,7 +309,7 @@
       nodes = [],
       nodeById = new Map(),
       regions = new Map();
-    const hasAreas = Array.from(byId.values()).some((r) => r.area);
+    const hasAreas = !layeredView && Array.from(byId.values()).some((r) => r.area);
     if (hasAreas)
       for (const record of byId.values()) {
         const area = String(record.area || 'Field notes');
@@ -308,6 +342,34 @@
         }
         palette = tint;
       }
+      if (layeredView) {
+        const i = nodes.length;
+        const slot = skyPositions[i % skyPositions.length];
+        if (byId.size === 1) {
+          x = 0.49;
+          y = 0.46;
+        } else if (byId.size === 2) {
+          x = i === 0 ? 0.35 : 0.67;
+          y = i === 0 ? 0.56 : 0.33;
+        } else if (i < skyPositions.length) {
+          x = slot[0];
+          y = slot[1];
+        } else {
+          x = 0.13 + fallback() * 0.74;
+          y = 0.21 + fallback() * 0.57;
+        }
+        z = 0.3 + fallback() * 0.64;
+        if (aggregate) palette = slot[2];
+        else if (record.kind === 'dream' || record.kind === 'reflection' || record.kind === 'trait')
+          palette = 'lilac';
+        else if (
+          record.kind === 'principle' ||
+          record.kind === 'lesson' ||
+          record.kind === 'judgment'
+        )
+          palette = 'amber';
+        else palette = regionFor(record.area)[2];
+      }
       const node = {
         id,
         record,
@@ -325,18 +387,62 @@
       nodes.push(node);
       nodeById.set(id, node);
     }
-    const links = [],
-      seen = new Set();
+    const links = [];
+    const seen = new Set();
     for (const to of nodes)
       for (const id of to.record.links || []) {
         const from = nodeById.get(id),
-          key = JSON.stringify([id, to.id]);
+          key = JSON.stringify(aggregate ? [id, to.id].sort() : [id, to.id]);
         if (!from || from === to || seen.has(key)) continue;
         seen.add(key);
         from.degree++;
         to.degree++;
-        links.push({ from, to, seed: hash(key), curve: null });
+        const strength =
+          Number(to.record.linkCounts?.[id]) || Number(from.record.linkCounts?.[to.id]) || 1;
+        links.push({ from, to, strength, seed: hash(key), curve: null });
       }
+    const labels = element('div', 'cw-map-labels');
+    if (layeredView) {
+      wall.insertBefore(labels, nav);
+      for (const n of nodes) {
+        const count = Number(n.record.count);
+        const text =
+          (n.record.title || n.id) + (aggregate && Number.isFinite(count) ? ' · ' + count : '');
+        const b = button(text, () => enter(n.id));
+        b.className = 'cw-map-label';
+        b.dataset.node = n.id;
+        if (aggregate && Number.isFinite(count)) {
+          b.replaceChildren(
+            element('span', 'cw-group-name', n.record.title || n.id),
+            element('span', 'cw-group-count', '· ' + count),
+          );
+        }
+        b.setAttribute('aria-label', (aggregate ? 'Enter ' + noun + ' ' : 'Open record ') + text);
+        b.addEventListener('focus', () => {
+          if (n.id !== selected) change(n.id);
+        });
+        n.label = b;
+        labels.append(b);
+        n.specks = [];
+        if (aggregate) {
+          const rng = random(hash(n.id));
+          for (let j = 0; j < Math.min(22, Math.max(0, count || 0)); j++) {
+            const a = rng() * Math.PI * 2,
+              rad = 5 + Math.sqrt(rng()) * 19;
+            n.specks.push({
+              x: Math.cos(a) * rad,
+              y: Math.sin(a) * rad * 0.53,
+              r: 0.45 + rng() * 0.65,
+            });
+          }
+        }
+      }
+    }
+    function enter(id) {
+      if (!byId.has(id)) return;
+      if (typeof options.onEnter === 'function') options.onEnter(id);
+      else if (!aggregate) location.hash = 'record/' + encodeURIComponent(id);
+    }
     let activeEdges = [],
       waves = [];
     const earlier = [
@@ -360,6 +466,11 @@
       activeEdges = links.filter((e) => e.to.id === id);
       const outbound = activeEdges.length === 0;
       if (outbound) activeEdges = links.filter((e) => e.from.id === id);
+      if (aggregate)
+        activeEdges = links
+          .filter((e) => e.from.id === id || e.to.id === id)
+          .sort((a, b) => b.strength - a.strength)
+          .slice(0, 2);
       const layered = [
         'friday-correction',
         'handoff-decision',
@@ -390,27 +501,55 @@
         ...previous.map((edge, i) => ({ edge, delay: i * 0.33 })),
         ...activeEdges.map((edge, i) => ({ edge, delay: (previous.length ? 2.35 : 0) + i * 0.45 })),
       ];
-      const sourceIds = activeEdges.slice(0, 4).map((e) => (outbound ? e.to.id : e.from.id));
-      meta.textContent =
-        'Fictional week  ·  ' + (record.date || '') + '  ·  ' + (record.provenance || record.kind);
-      headline.replaceChildren(anchor('#record/' + encodeURIComponent(id), record.title || id));
       refs.replaceChildren();
-      if (sourceIds.length)
-        refs.append(document.createTextNode(outbound ? 'Cited by  ' : 'Sources  '));
-      for (const otherId of sourceIds)
-        refs.append(
-          anchor('#record/' + encodeURIComponent(otherId), byId.get(otherId).title || otherId),
-        );
+      if (aggregate) {
+        const count = Number(record.count);
+        meta.textContent =
+          (level === 'facets' ? 'Region' : 'Topic') +
+          (Number.isFinite(count)
+            ? ' · ' + count + ' ' + (count === 1 ? 'record' : 'records')
+            : '');
+        headline.textContent = record.title || id;
+        refs.append(button('Enter ' + noun + ' ↗', () => enter(id)));
+        if (record.body) refs.append(element('span', 'cw-excerpt', record.body));
+      } else {
+        let sourceIds = activeEdges.slice(0, 4).map((e) => (outbound ? e.to.id : e.from.id));
+        let citeBack = outbound;
+        if (level === 'records') {
+          sourceIds = (record.links || []).filter((other) => catalog.has(other)).slice(0, 4);
+          citeBack = !sourceIds.length;
+          if (citeBack) sourceIds = (incomingById.get(id) || []).slice(0, 4);
+        }
+        meta.textContent =
+          'Fictional week  ·  ' +
+          (record.date || '') +
+          '  ·  ' +
+          (record.provenance || record.kind);
+        headline.replaceChildren(anchor('#record/' + encodeURIComponent(id), record.title || id));
+        if (sourceIds.length)
+          refs.append(document.createTextNode(citeBack ? 'Cited by  ' : 'Sources  '));
+        for (const otherId of sourceIds)
+          refs.append(
+            anchor(
+              '#record/' + encodeURIComponent(otherId),
+              catalog.get(otherId)?.title || otherId,
+            ),
+          );
+      }
       picker.value = id;
       if (root.isConnected)
         root.dispatchEvent(
           new CustomEvent('creature:inspect', {
             bubbles: true,
             detail: {
-              recordId: id,
+              recordId: aggregate ? null : id,
               title: record.title,
               body: record.body,
-              label: record.provenance || record.kind,
+              label: aggregate
+                ? level === 'facets'
+                  ? 'Region'
+                  : 'Topic'
+                : record.provenance || record.kind,
             },
           }),
         );
@@ -584,8 +723,15 @@
       for (const n of nodes) {
         const hot = n.id === selected,
           k = hot ? 1 : 0.43 + 0.18 * n.z;
-        const r = (hot ? 3.2 : 1.7) + Math.sqrt(n.degree) * 0.52 + n.heat * 2.55;
-        const spread = (hot ? 54 : 23) + n.heat * 34;
+        const size = aggregate ? Math.min(2.2, Math.sqrt(Number(n.record.count) || 1) * 0.2) : 0;
+        const r = (hot ? 3.2 : 1.7) + size + Math.sqrt(n.degree) * 0.42 + n.heat * 2.55;
+        const spread = (hot ? 54 : 23) + size * 8 + n.heat * 34;
+        if (aggregate)
+          for (const speck of n.specks) {
+            const sx = n.sx + speck.x,
+              sy = n.sy + speck.y;
+            point(ctx, sx, sy, speck.r, rgb(n.color, 0.56 + n.heat * 0.19));
+          }
         glow(ctx, n.sx, n.sy, spread, n.color, k * 0.66 + n.heat * 0.34);
         glow(ctx, n.sx, n.sy, r * 3.4, n.color, 0.48 + n.heat * 0.28);
         point(ctx, n.sx, n.sy, r, n.color === colors.bone ? '#e6ddba' : rgb(n.color, 0.82));
@@ -607,6 +753,7 @@
         }
       }
       ctx.globalCompositeOperation = 'source-over';
+      if (layeredView) placeLabels();
       if (hasAreas) {
         const occupied = [];
         const priorities = new Map([[nodeById.get(selected).area, 100]]);
@@ -647,6 +794,52 @@
         }
       }
     }
+    function placeLabels() {
+      const used = [],
+        margin = 9;
+      const priority = [nodeById.get(selected), ...nodes.filter((n) => n.id !== selected)];
+      for (const n of priority) {
+        const button = n.label,
+          sw = n.labelW,
+          sh = n.labelH;
+        const offsets = [
+          [14, -sh / 2],
+          [-sw - 14, -sh / 2],
+          [-sw * 0.45, 9],
+          [-sw * 0.45, -sh - 11],
+        ];
+        let best;
+        for (const [dx, dy] of offsets) {
+          const x = clamp(n.sx + dx, margin, width - sw - margin),
+            y = clamp(n.sy + dy, 44, height - sh - 46);
+          const r = { x, y, w: sw, h: sh };
+          if (!best) best = r;
+          if (
+            used.some(
+              (b) => x < b.x + b.w + 3 && x + sw > b.x - 3 && y < b.y + b.h + 2 && y + sh > b.y - 2,
+            )
+          )
+            continue;
+          if (
+            nodes.some(
+              (q) =>
+                q !== n &&
+                q.sx >= x - 4 &&
+                q.sx <= x + sw + 4 &&
+                q.sy >= y - 4 &&
+                q.sy <= y + sh + 4,
+            )
+          )
+            continue;
+          best = r;
+          break;
+        }
+        used.push(best);
+        button.style.transform =
+          'translate(' + best.x.toFixed(1) + 'px,' + best.y.toFixed(1) + 'px)';
+        button.classList.toggle('cw-current', n.id === selected);
+      }
+    }
     function resize() {
       const bounds = wall.getBoundingClientRect();
       const w = Math.round(bounds.width),
@@ -662,6 +855,12 @@
       dpr = dpi;
       canvas.width = Math.round(w * dpi);
       canvas.height = Math.round(h * dpi);
+      if (layeredView)
+        for (const n of nodes) {
+          const size = n.label.getBoundingClientRect();
+          n.labelW = size.width;
+          n.labelH = size.height;
+        }
       plate = backdrop(w, h, dpi, base);
       draw();
     }
@@ -699,7 +898,11 @@
       draw();
       schedule();
     }
+    let fullPreviously = false,
+      exitedAt = -1000;
     function fullChange() {
+      if (fullPreviously && document.fullscreenElement !== wall) exitedAt = performance.now();
+      fullPreviously = document.fullscreenElement === wall;
       controls();
       resize();
     }
@@ -711,9 +914,14 @@
         if (document.fullscreenElement === wall) {
           e.preventDefault();
           document.exitFullscreen().catch(() => {});
-        } else if (!embedded) {
-          e.preventDefault();
-          location.hash = 'brain';
+        } else if (performance.now() - exitedAt > 350) {
+          if (layeredView && level !== 'facets' && typeof options.onUp === 'function') {
+            e.preventDefault();
+            options.onUp();
+          } else if (!layeredView && !embedded) {
+            e.preventDefault();
+            location.hash = 'brain';
+          }
         }
         return;
       }
@@ -729,12 +937,12 @@
         toggleFocus();
       }
     }
-    canvas.addEventListener('click', (e) => {
+    function hit(e) {
       const b = canvas.getBoundingClientRect(),
         x = e.clientX - b.left,
         y = e.clientY - b.top;
       let nearest = null,
-        distance = e.pointerType === 'touch' ? 25 : 18;
+        distance = aggregate || e.pointerType === 'touch' ? 27 : 18;
       for (const n of nodes) {
         const d = Math.hypot(n.sx - x, n.sy - y);
         if (d < distance) {
@@ -742,11 +950,42 @@
           distance = d;
         }
       }
-      if (nearest) {
-        change(nearest.id);
-        wall.focus({ preventScroll: true });
+      return nearest;
+    }
+    canvas.addEventListener('click', (e) => {
+      const n = hit(e);
+      if (!n) return;
+      if (layeredView) {
+        enter(n.id);
+        return;
       }
+      change(n.id);
+      wall.focus({ preventScroll: true });
     });
+    if (layeredView)
+      wall.addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+          const id =
+            e.target.closest('[data-node]')?.dataset.node ||
+            (e.target === canvas ? hit(e)?.id : null);
+          const inward = e.deltaY > 0 && id && aggregate;
+          const outward =
+            e.deltaY < 0 &&
+            level !== 'facets' &&
+            typeof options.onUp === 'function' &&
+            (id || (!embedded && e.target === canvas));
+          if (!inward && !outward) return;
+          e.preventDefault();
+          const time = performance.now();
+          if (time < wheelLockedUntil || Math.abs(e.deltaY) < 4) return;
+          wheelLockedUntil = time + 650;
+          if (inward) enter(id);
+          else options.onUp();
+        },
+        { passive: false },
+      );
     const ro = new ResizeObserver(resize);
     ro.observe(wall);
     const io = new IntersectionObserver(([e]) => {

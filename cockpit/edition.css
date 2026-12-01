@@ -634,3 +634,19 @@ body[data-room='tomorrow'] #room-context {
   border: 1px solid var(--ed-rule);
   padding: 7px;
 }
+.atlas-path,.atlas-pages,.atlas-doors {display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 14px;font:12px/1.5 var(--font-ui);color:#b6aca1}
+.atlas-path,.atlas-index {padding:10px 16px}
+.atlas-path a,.atlas-index a {color:#e2c994}
+.atlas-path small {margin-inline-start:auto}
+.atlas-path span {color:#8d7966}
+.atlas-doors small {color:#bba98c}
+.atlas-pages {margin-top:9px}
+body[data-room='wall'] #room-content {display:flex;flex-direction:column}
+body[data-room='wall'] .atlas-stage {position:relative;min-height:0;flex:1;overflow:hidden}
+body[data-room='wall'] .atlas-stage > * {height:100%;min-height:0}
+body[data-room='wall'] .atlas-index {position:absolute;left:-10000px}
+body[data-room='wall'] .atlas-index:focus-within {left:12px;bottom:12px;background:#181514}
+.today-door {border-bottom:1px solid var(--ed-rule)!important}
+body[data-room='today'] #room-context {display:none}
+@media(max-width:900px){.edition-ready .sidebar nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.ref-list {display:flex;flex-wrap:wrap;gap:8px 14px;font:13px/1.5 var(--font-ui);margin:14px 0}
