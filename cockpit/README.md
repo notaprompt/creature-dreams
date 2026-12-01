@@ -1,19 +1,23 @@
 # The cockpit
 
-Download or clone this repo, then open `cockpit/index.html` in a browser. The folios open the journal. The winged hourglass opens the dreamer. Follow the source links on the dream entry to read the two observations that put the idea in reach.
+Download or clone the repo and open `cockpit/index.html` in a browser. The rooms run from disk with plain HTML, CSS and JavaScript. I kept the plates and the layout from the Den I used on my Mac. The records belong to Sam, the fictional founder of a small hardware and software studio. There is a client pilot to cover, a train to catch, a heat pump to repair, and a borrowed microphone from a weekend sound-mapping project. [Open the Den](index.html)
 
-I used the cockpit to move between stored memories, the journal and the system’s account of itself. The objects in the Den doubled as navigation. The owl, winged hourglass and Dürer study here are the plates from that interface. The labels on the doors retain their room numbers in the larger house.
+## Three ways in
 
-This edition uses a fictional sound-mapping project. Both observations, the dream and the reflection were written for the walkthrough. The original stylesheet supplies the theme, room layout and journal typography. A small offline stylesheet handles navigation, focus and phone screens. It runs directly from disk with no scripts, model, credentials, or daemon connection.
+- **Brain.** Watch the customer’s install request bring Friday’s train back into view. Open a source, or switch to Inspect memories to select a node and trace its neighbors. Wall display leaves the sky on screen. [Brain](index.html#brain) · [Wall display](index.html#wall) · [Inspect memories](index.html#connections)
+- **Graph of Me.** A customer trip became a proposed preference for Friday travel. Open Sam’s correction to see how narrow the original exception was. [Graph of Me](index.html#graph-of-me) · [Correction](index.html#record/friday-correction)
+- **Tomorrow.** In the 2027 sketch, answer another pilot request, correct the reading or mute it. Advance to Friday to see what your decision puts first on the desk. The LoRA bench shows the training runs I actually did. Its 8B curve comes from logged validation readings. [Tomorrow](index.html#tomorrow) · [LoRA bench](index.html#lora) · [Recorded readings](../training/8b/val-curve.txt)
 
-![The Den in the offline edition](den-preview.jpg)
+## Inside this edition
 
-### Inside the original
+The source records are in one file. Each has an ID, a kind, a provenance label and links to other records. Opening `#record/recorder-note` resolves that ID throughout the house. The Brain and wall display animate those links. The inspector lets you select one record at a time. The sleep and judgment rooms use the same records to replay a dream or walk through a correction. The model, Keeper and routing controls run scripted examples. [Records](edition-data.js) · [Inspector graph](graph.js) · [Wall renderer](wall.js) · [Sleep and judgment](inner-life.js) · [Instruments](instruments.js)
 
-The three files in [source](source/) are the committed HTML and JavaScript from ForgeFrame revision `08abcdc`, saved as plain text. Open them in an editor. A few personal labels and machine-specific path examples have been generalized.
+The room router runs the heartbeat and the familiar's question queue. It keeps the clock and your responses in the tab's session storage when the browser allows it. Tomorrow saves your place there too. The two-note notebook has its own SQLite database. That's the place to try the memory engine with your own material. [Room router](edition.js) · [2027 scenario](tomorrow.js) · [Empty notebook](../memory/README.md#start-an-empty-notebook)
 
-- [Main cockpit](source/index.html.txt). Search for `renderDenView` to find how the room was assembled, `renderJournalView` for the archive, and `renderSelfView` for the reflection timeline.
-- [Vitals](source/vitals.html.txt). Builds the view from the local monitor’s snapshot.
-- [Emergence study](source/emergence.html.txt). An experimental visual instrument with a seeded simulation mode and a separate path that used graph snapshots.
+From the repo root, run `node --test cockpit/test/records.test.mjs` to check record IDs, links, the original sound-note alias and all six possible Friday records.
 
-The graph engine, operational controls and PWA installation belong to the original deployment. The offline walk uses the Den, journal and self views. Art sources are recorded in the [plate credits](plates/CREDITS.md).
+The [connected apps](index.html#apps) use four sample feeds. Pause one, open [Heartbeat](index.html#pulse), and its suggestion drops out of the queue. The records it contributed stay in the archive.
+
+## Inside the original
+
+I kept the HTML and JavaScript from ForgeFrame revision `08abcdc` as plain text, with a few personal labels and machine paths generalized. Search the main file for `renderDenView`, `renderJournalView` and `renderSelfView` to find the three rooms. Vitals reads a monitor snapshot. The emergence study includes a planted pattern for checking the detector. [Main cockpit](source/index.html.txt) · [Vitals](source/vitals.html.txt) · [Emergence study](source/emergence.html.txt) · [Plate credits](plates/CREDITS.md)

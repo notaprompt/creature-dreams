@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 486" width="820" height="486" role="img" aria-labelledby="title desc">
   <title id="title">From session to memory</title>
-  <desc id="desc">Chronicle picks up a finished coding session on its off-hours run. It distills findings through the spine’s local_generate call and deposits them through the MCP memory_save tool into ForgeFrame’s SQLite store. The pressure-driven daemon reads and writes the same store. NREM maintains the graph and REM can propose a seed pair and save a separate journal record. Cockpit reads journal records over HTTP. A human can independently grade a proposed pair in Cockpit, where fire creates a related edge in the graph. If the self-model is enabled, nextFocus can reorder the next eligible seed shortlist.</desc>
+  <desc id="desc">Chronicle takes a coding transcript after an hour without new writes. Its local_generate helper uses the spine to route inference, and MCP memory_save deposits its findings into ForgeFrame’s SQLite store. The daemon maintains the graph and can write a REM journal record. The cockpit reads the journal over HTTP. Its separate review queue selects a fresh pair. A fire grade creates a related edge. With self-reflection enabled, nextFocus can reorder the next REM shortlist.</desc>
   <style>
     :root {
       --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
@@ -41,7 +41,7 @@
 
   <text class="phase" x="39" y="111">CREATURE</text>
   <path class="rule" d="M135 106H780"/>
-  <text class="head" x="39" y="151">Finished session</text>
+  <text class="head" x="39" y="151">Idle session</text>
   <text class="note" x="39" y="176">Coding transcript</text>
   <path class="wire" d="M233 145h42m-7-5 7 5-7 5"/>
   <text class="head" x="300" y="151">Chronicle</text>
@@ -71,7 +71,7 @@
   <text class="head" x="300" y="387">Read journal</text>
   <text class="note code" x="300" y="412">GET /api/dream/journal</text>
   <text class="head" x="588" y="387">Grade seed pair</text>
-  <text class="note" x="588" y="412">Human grades the proposal</text>
+  <text class="note" x="588" y="412">Review a fresh proposal</text>
   <text class="note focus" x="588" y="436"><tspan class="code">fire</tspan> adds a <tspan class="code">related</tspan> edge</text>
 
   <text class="note" x="39" y="461">Optional <tspan class="code focus">nextFocus</tspan> reorders the next eligible seed shortlist.</text>

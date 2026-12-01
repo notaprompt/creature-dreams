@@ -1,0 +1,182 @@
+.ci {
+  max-width: 49rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.75rem);
+  box-sizing: border-box;
+  color: #d6cebc;
+  font:
+    1rem/1.6 Georgia,
+    'Times New Roman',
+    serif;
+  overflow-wrap: anywhere;
+}
+.ci *,
+.ci *::before,
+.ci *::after {
+  box-sizing: border-box;
+}
+.ci-intro {
+  border-bottom: 1px solid #494334;
+  padding-bottom: 0.9rem;
+}
+.ci h2,
+.ci h3 {
+  color: #e7dcc4;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ci h2 {
+  margin: 0.25rem 0 0.6rem;
+  font-size: clamp(1.65rem, 4vw, 2.6rem);
+}
+.ci h3 {
+  margin: 0.25rem 0 0.7rem;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+}
+.ci p {
+  margin: 0.6rem 0;
+  max-width: 66ch;
+}
+.ci .ci-kicker,
+.ci .ci-mark,
+.ci dt,
+.ci-sources,
+.ci-controls button,
+.ci figcaption,
+.ci th,
+.ci small {
+  font:
+    0.76rem/1.55 ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+}
+.ci .ci-kicker,
+.ci .ci-mark {
+  color: #c2a976;
+  letter-spacing: 0.06em;
+}
+.ci-controls {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 1.1rem 0 1.4rem;
+}
+.ci-controls button {
+  border: 1px solid #5c513b;
+  color: #c6bdac;
+  background: transparent;
+  border-radius: 2px;
+  padding: 0.45rem 0.75rem;
+  min-height: 2.6rem;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+}
+.ci-controls button[aria-pressed='true'] {
+  color: #f1dfb1;
+  border-color: #ad9356;
+  background: #383123;
+}
+.ci button:focus-visible,
+.ci summary:focus-visible,
+.ci a:focus-visible {
+  outline: 2px solid #dac58f;
+  outline-offset: 3px;
+}
+.ci a {
+  color: #d3ba82;
+  text-underline-offset: 3px;
+}
+.ci .ci-sources {
+  margin-top: 1.6rem;
+}
+.ci-ledger {
+  padding: 0;
+  margin: 1rem 0;
+}
+.ci-ledger > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 24%) minmax(0, 1fr);
+  gap: 0.7rem;
+  padding: 0.62rem 0;
+  border-top: 1px solid #3d392f;
+}
+.ci dt {
+  color: #b6a787;
+}
+.ci dd {
+  margin: 0;
+}
+.ci-plot {
+  margin: 1rem 0 0.7rem;
+  max-width: 36rem;
+  padding: 0.1rem 0.4rem 0.45rem;
+  border-top: 1px solid #514731;
+  border-bottom: 1px solid #514731;
+}
+.ci-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ci-plot svg text {
+  fill: #c4b99f;
+  font:
+    11px ui-monospace,
+    Menlo,
+    monospace;
+}
+.ci-grid line {
+  stroke: #524b3e;
+}
+.ci-plot polyline {
+  fill: none;
+  stroke: #c5aa71;
+  stroke-width: 2;
+}
+.ci-plot circle {
+  fill: #dfcf9e;
+}
+.ci figcaption,
+.ci small {
+  color: #b2a998;
+}
+.ci summary {
+  cursor: pointer;
+  color: #d0ba8c;
+  padding: 0.25rem 0;
+}
+.ci table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: min(100%, 20rem);
+}
+.ci th,
+.ci td {
+  text-align: left;
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid #403b32;
+}
+.ci-record {
+  border-top: 1px solid #4c4434;
+  padding: 0.55rem 0;
+}
+.ci-record p {
+  margin: 0.25rem 0;
+}
+@media (max-width: 500px) {
+  .ci {
+    padding: 1rem;
+  }
+  .ci-ledger > div {
+    display: block;
+  }
+  .ci-ledger dt {
+    margin-bottom: 0.25rem;
+  }
+}

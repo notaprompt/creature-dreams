@@ -1,6 +1,6 @@
 # How I compared the adapter with the base
 
-Both models received the same held-out prompt. The code randomized which answer appeared on the left. The answer key and original reply were written to the local grader record.
+The generator took a prompt from the test split and ran the same base model twice, once with the adapter loaded. It randomized which reply appeared as A and stored the key and the original reply in the local grader record.
 
 The original generator checked for the step-300 checkpoint, then passed the **adapter directory** to generation. That leaves the checkpoint actually loaded ambiguous. I would pin the file explicitly before drawing a conclusion about step 300.
 

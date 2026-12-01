@@ -2,26 +2,26 @@
 
 ## Start an empty notebook
 
-Use Node 24. From this directory run
+Use Node 24. Run these commands from `memory/`.
 
 ```sh
 npm ci
 npm start
 ```
 
-At the prompt, enter `note` followed by something you observed. Use `note #topic your observation` to give it a subject. Add a second observation, then a rule of your own with `principle`. Type `pairs` to see what the REM selector puts together. Principles stay out of that pool.
+At the prompt, enter `note` followed by something you observed. Use `note #topic your observation` to give it a subject. Add a second observation, then a rule of your own with `principle <rule>`. Type `pairs` to see what the REM selector puts together. Principles stay out of that pool.
 
-`sleep` runs REM and shows the observations it paired. It saves an offline cycle record. For a written interpretation, use `sleep MODEL` with a locally installed Ollama model on `127.0.0.1:11434`. Type `journal` to see the full saved entry, including graph counts from the time of the cycle. `journal 2` reads the previous one.
+`sleep` runs REM on demand and saves the cycle locally. Type `journal` to read the exact pairs it selected and the graph counts from that cycle. `journal 2` reads the previous entry. For a written interpretation too, run `sleep MODEL`, replacing `MODEL` with the name of a locally installed Ollama model on `127.0.0.1:11434`.
 
-Run `pairs` again. `fire 1` keeps the first pair as a related edge at weight 0.5. With two observations, they now belong to one connected region. Add another observation to get a new pairing. `shrug 1` and `miss 1` leave the pair unconnected, so a later selection may surface it again. `list` shows recent records and graph counts. Type `quit`, restart, and your records are still there.
+Run `pairs` again to get the current shortlist. `fire 1` keeps the first pair on that list as a `related` edge at weight 0.5. With two observations, they now belong to one connected region. Add another observation to get a new pairing. `shrug 1` and `miss 1` leave the pair unconnected, so a later selection may surface it again. `list` shows recent records and graph counts. Type `quit` and restart in the same folder to reopen your notes and journal.
 
 The notebook stores its SQLite file in this directory as `creature-notebook.sqlite`. To keep a separate notebook, run `npm start -- /path/to/folder`. A new folder starts empty. The original daemon’s home-directory curriculum export is disabled here.
 
 ## Run the fixed example
 
-The example records three fictional observations from the cockpit’s sound map, a field rule and a previous dream in SQLite. All five are in memory. The rule and dream share tags with the supplied focus, so you can see whether they make it into the shortlist. The example reorders the eligible pairs and applies your grade to the first connection.
+The example uses the same fictional field project as the [cockpit](../cockpit/). It adds a print proof to the recorder test and map legend. A field rule and a previous dream share tags with the supplied focus, but both stay out of the shortlist. You can see the focus change which two observations come up first, then grade that pair.
 
-Use Node 24 and npm. From this directory run
+From `memory/`, run
 
 ```sh
 npm ci

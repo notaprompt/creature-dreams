@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 514" width="820" height="514" role="img" aria-labelledby="title desc">
   <title id="title">The dream cycle</title>
-  <desc id="desc">In a full sleep cycle, NREM maintains the memory graph before REM selects up to five cross-region seed pairs. The previous self-model's nextFocus reorders the existing shortlist. A human can grade a pair: fire adds a related edge at weight 0.5. The local journal and the separately stored cited insight use seed material. When enabled, the self-model saves a me:state snapshot whose nextFocus feeds the following cycle's ranking.</desc>
+  <desc id="desc">In a full sleep cycle, NREM maintains the graph. REM selects up to five cross-region pairs. An optional previous focus reranks that shortlist. The journal can use a local model or a fallback. A deeper cycle can store a separate insight with source links. Optional self-reflection saves a me:state record whose nextFocus can guide the following cycle. In a separate cockpit view the review queue selects fresh pairs. A fire grade writes a related edge with weight 0.5.</desc>
   <style>
     :root {
       --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
@@ -57,11 +57,10 @@
 
   <!-- Same-cycle connections and the one cross-cycle feedback path -->
   <path class="wire" d="M213 213H242m-7-5 7 5-7 5M478 213H511m-7-5 7 5-7 5"/>
-  <path class="wire" d="M645 267V308M148 366V320q0-12 12-12H660q12 0 12 12v46
-                        M143 359l5 7 5-7m514 0 5 7 5-7
-                        M406 308v58m-5-7 5 7 5-7"/>
+  <path class="wire" d="M645 267V308H418q-12 0-12 12v46m-5-7 5 7 5-7
+                        M645 308h15q12 0 12 12v46m-5-7 5 7 5-7"/>
   <circle class="join" cx="645" cy="308" r="3.5"/>
-  <circle class="join" cx="406" cy="308" r="3.5"/>
+  <text class="phase" x="42" y="350">COCKPIT · FRESH PAIRS</text>
   <path class="feedback" d="M771 418H780q14 0 14-14V158q0-14-14-14H657q-12 0-12 12v3m-5-7 5 7 5-7"/>
 
   <g>
@@ -100,7 +99,7 @@
 
   <g>
     <rect class="panel" x="38" y="369" width="222" height="111" rx="6"/>
-    <text class="head" x="54" y="401">Human grade</text>
+    <text class="head" x="54" y="401">Review a pair</text>
     <text class="note" x="54" y="428"><tspan font-weight="700">fire</tspan><tspan> → related edge (0.5)</tspan></text>
     <text class="note" x="54" y="453">shrug / miss → no edge</text>
   </g>

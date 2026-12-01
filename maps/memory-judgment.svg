@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 424" width="820" height="424" role="img" aria-labelledby="title desc">
   <title id="title">What memory can become</title>
-  <desc id="desc">In consolidation, the local model drafts a summary of a cluster. Approval saves the summary with source IDs and derived-from links. It becomes a pattern if tagged that way. The design gives the human the decision to make a principle, while the current approval function accepts model-suggested tags. Separately, strength decay and the consolidation cluster scan skip memories tagged principle or voice. NREM leaves edges touching either tag alone. Dream-generated records are filtered out of seeds, while nextFocus may reorder eligible pairs in the following cycle.</desc>
+  <desc id="desc">A local model drafts a consolidation summary. Approval writes the summary and links to source records. The record can receive pattern or principle tags at approval. A deliberate human decision about principles was the intent. The approval code also accepts model-suggested tags. Strength decay and the consolidation cluster scan skip principle and voice records. NREM edge decay and scaling spare links touching these records. Search has a separate reinforcement path. Seed selection excludes records tagged dream-journal, source:dream, or me:state. A saved focus can still reorder eligible pairs.</desc>
   <style>
     :root {
       --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
@@ -76,13 +76,13 @@
   <g>
     <text class="head" x="38" y="326">Dream output</text>
     <text class="note" x="38" y="350">REM may save a cited insight.</text>
-    <text class="note" x="38" y="372">Dream records stay out of the seed pool.</text>
+    <text class="note" x="38" y="372">Journal records stay out of the seed pool.</text>
     <text class="note" x="38" y="394">nextFocus can still reorder eligible pairs.</text>
   </g>
   <g>
     <text class="head" x="409" y="326">Constitutional protection</text>
     <text class="note" x="409" y="350">principle and voice skip strength decay.</text>
     <text class="note" x="409" y="372">Cluster scan skips either tag.</text>
-    <text class="note" x="409" y="394">NREM skips edges touching either tag.</text>
+    <text class="note" x="409" y="394">Edge decay and scaling spare their links.</text>
   </g>
 </svg>

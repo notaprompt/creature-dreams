@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 471" width="820" height="471" role="img" aria-labelledby="title desc">
   <title id="title">The voice experiments</title>
-  <desc id="desc">The historical corpus prep scripts produced chat pairs and train and validation splits from human writing sources. Three local MLX LoRA experiments ran. Qwen3 30B-A3B v1 diverged, v2 validation loss went NaN, and Qwen3 8B had the wrong corpus register in blind comparison. The opt-in REM emitter would append quoted episode pairs to curriculum.jsonl. The flag was off and corpus prep never read that file. No adapter was promoted or served.</desc>
+  <desc id="desc">Two corpus preparation paths drew from chat exports and selected writing. Three local MLX LoRA runs produced checkpoints. Training loss rose in the first 30B-A3B run and validation loss became NaN in the second. The 8B blind comparison exposed a mismatch in writing register. Separately, an opt-in REM emitter could append examples with source-quoted responses to curriculum.jsonl. It was off in the December inventory. Neither corpus builder read that file. The 8B adapter generated evaluation replies. No adapter entered everyday use.</desc>
   <style>
     :root {
       --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
@@ -64,14 +64,14 @@
     <path class="curriculum" d="M279 113H452l23 23v53a6 6 0 0 1-6 6H279a6 6 0 0 1-6-6v-70a6 6 0 0 1 6-6Z"/>
     <path class="rule" d="M452 113v23h23"/>
     <text class="code" x="288" y="149">curriculum.jsonl</text>
-    <text class="note" x="291" y="174">Quoted episode pairs</text>
+    <text class="note" x="291" y="174">Source-quoted replies</text>
   </g>
 
   <g>
     <rect class="panel" x="38" y="270" width="187" height="104" rx="6"/>
-    <text class="head" x="55" y="302">Human writing</text>
+    <text class="head" x="55" y="302">Writing sources</text>
     <text class="note" x="55" y="329">Chat exports</text>
-    <text class="note" x="55" y="352">Journal / essays</text>
+    <text class="note" x="55" y="352">Chronicle / essays</text>
   </g>
   <g>
     <rect class="panel" x="273" y="270" width="202" height="104" rx="6"/>
@@ -88,12 +88,12 @@
     <circle class="join" cx="543" cy="262" r="3"/>
     <circle class="join" cx="543" cy="322" r="3"/>
     <text class="run" x="568" y="202">30B-A3B v1</text>
-    <text class="note" x="568" y="226">Training loss diverged</text>
+    <text class="note" x="568" y="226">Training loss rose</text>
     <text class="run" x="568" y="267">30B-A3B v2</text>
     <text class="note" x="568" y="291">Validation loss went NaN</text>
     <text class="run" x="568" y="331">8B</text>
     <text class="note" x="568" y="355">“wrong corpus register”</text>
   </g>
   <path class="rule" d="M38 420H782"/>
-  <text class="note" x="38" y="448">No adapter was promoted or served.</text>
+  <text class="note" x="38" y="448">The 8B adapter generated test replies. No adapter entered everyday use.</text>
 </svg>
