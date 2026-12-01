@@ -8,6 +8,6 @@
 
 **August 7.** The 8B voice run ended with validation loss at 2.575, down from 3.098. The material sounded like the way I talk to a chatbot. For the next run I'd hold back some writing from the setting where I actually want the voice to work, then read the replies blind before choosing a checkpoint. [Training notebook](training/README.md)
 
-**November 30.** On December 1 a count of the journal store found 220 entries in September, 227 in October, and 276 in November. The latest entry was dated November 30 at 21:59. The system had continued writing while my attention was elsewhere. A journal row can also be written from a fallback template. How many of those nights produced something worth bringing back is still an open question. [Journal writer](memory/src/dream-journal.ts)
+**November 30.** The last entry that month landed at 21:59. When I counted records tagged `dream-journal` on December 1, I found 220 in September, 227 in October and 275 in November. That’s 722 entries across 83 dates. Of those entries, 549 had a dream narrative. The writer could also save a template when generation failed. I can count what the Mac wrote. I don’t have a reliable count of the connections I kept. [Journal writer](memory/src/dream-journal.ts) · [How I graded a pair](memory/src/dream-seeding.ts)
 
 The first three entries come from the ForgeFrame development history (`db1a0e4`, `bb0c754`, and `9f3a938`). The monthly figures are aggregate counts from the local December 1 inventory.
