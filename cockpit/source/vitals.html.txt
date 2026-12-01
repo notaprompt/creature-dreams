@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>vitals — the body reports on itself</title>
+<style>
+  :root{
+    --canvas:#0a0a0c; --line:rgba(232,220,200,0.14);
+    /* Contrast raised: the old faint tiers were under WCAG on this canvas.
+       Nothing here is decorative — every value has to stay readable. */
+    --ink:#dedbd4; --ink-soft:rgba(222,219,212,0.74); --ink-faint:rgba(222,219,212,0.46);
+    /* Heading hierarchy is CREAM at different weights/sizes. Yellow is reserved
+       for actions only, so h1 and h2 are never two shades of the same hue. */
+    --h1:#F2E9D8; --h2:rgba(242,233,216,0.78);
+    --action:#e8c46a;
+    /* Severity is ALSO carried by a text token and font weight, never by hue
+       alone — these must survive colour-blindness and a bad monitor. */
+    --danger:#e06a62; --warn:#d99a3e; --ok:#7faa78;
+    --cyan:#5aa8b8; --teal:#55b39c; --purple:#a281b8; --orange:#d18a4a;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--canvas);color:var(--ink);
+    font-family:var(--mono);font-size:13px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 22px 60px}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;
+    padding-bottom:14px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:13px;letter-spacing:.34em;color:var(--h1);font-weight:600;text-transform:uppercase}
+  .sub{margin-top:4px;font-size:10px;letter-spacing:.12em;color:var(--ink-faint)}
+  .age{font-size:9.5px;letter-spacing:.1em;color:var(--ink-faint);text-align:right;text-transform:uppercase}
+  .age b{display:block;font-size:11px;color:var(--ink-soft);margin-top:3px;font-variant-numeric:tabular-nums}
+
+  .headline{margin:22px 0 6px;font-size:23px;color:var(--ink);
+    font-variant-numeric:tabular-nums;line-height:1.2}
+  .headline.ok{color:var(--ok)}
+  .headline .n{color:var(--h1)}
+  .stalewarn{margin:10px 0 0;padding:9px 12px;border:1px solid var(--danger);border-radius:4px;
+    color:var(--danger);font-size:10px;line-height:1.6}
+
+  .counts{display:flex;gap:24px;margin:14px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .counts .c{font-size:9px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
+  .counts .c b{display:block;font-size:19px;color:var(--ink);letter-spacing:0;margin-top:4px;font-variant-numeric:tabular-nums}
+
+  /* Command-Center tiles: each one is a number that used to need its own icon */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;
+    margin:16px 0 14px}
+  .tile{background:rgba(232,220,200,.045);border-radius:6px;padding:8px 10px}
+  .tile .l{font-size:7.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-faint);
+    text-transform:uppercase}
+  .tile .v{font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .tile .s{font-size:8.5px;color:var(--ink-faint);margin-top:1px}
+  .tile.ok .v{color:var(--ok)} .tile.warn .v{color:var(--warn)}
+  .tile.crit .v{color:var(--danger)} .tile.neutral .v{color:var(--h1)}
+
+  /* One section at a time — the pane never grows a scroll-of-doom */
+  .tabs{display:flex;gap:4px;margin:0 0 4px;flex-wrap:wrap}
+  .tabs button{font-family:var(--mono);font-size:9.5px;padding:4px 9px;background:transparent;
+    color:var(--ink-faint);border:0;border-radius:5px;cursor:pointer;display:flex;gap:5px}
+  .tabs button:hover{color:var(--h1)}
+  .tabs button.on{color:var(--h1);background:rgba(232,220,200,.09);font-weight:700}
+  .tabs .n{font-size:8px;font-weight:600}
+  .tabs .n.c{color:var(--danger)} .tabs .n.w{color:var(--warn)}
+  .empty{font-size:10px;color:var(--ink-faint);padding:16px 2px}
+  /* A group row is deliberately a DIFFERENT shape from a finding row — chevron,
+     count pill, no severity column — so a cluster reads as a cluster at a glance. */
+  .ghead{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer;user-select:none}
+  .ghead:hover .glabel{color:var(--h1)}
+  .glabel{font-size:11px;font-weight:600}
+  .grp.critical .glabel{color:var(--danger)} .grp.warn .glabel{color:var(--warn)}
+  .grp.info .glabel{color:var(--ink-soft)}
+  .gcount{font-size:9px;font-weight:700;padding:1px 6px;border-radius:9px}
+  .grp.critical .gcount{color:var(--danger);background:rgba(224,106,98,.16)}
+  .grp.warn .gcount{color:var(--warn);background:rgba(217,154,62,.16)}
+  .grp.info .gcount{color:var(--ink-faint);background:rgba(222,219,212,.10)}
+  .grp{border-bottom:1px solid rgba(232,220,200,.07)}
+  .tile{cursor:pointer}
+  .tile.open{background:rgba(232,220,200,.10);outline:1px solid rgba(232,220,200,.22)}
+  .tiledetail{grid-column:1/-1;margin:-6px 0 12px;padding:10px 12px;font-size:9.5px;
+    line-height:1.65;color:var(--ink-soft);white-space:pre-wrap;
+    background:rgba(232,220,200,.035);border-radius:6px}
+  .isline{font-size:9px;font-style:italic;color:var(--ink-faint);
+    margin:0 0 3px 20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* h2 — cream, smaller and lighter than h1. Not a second yellow. */
+  .sec{border-bottom:1px solid var(--line)}
+  .sechead{display:flex;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;user-select:none}
+  .sechead:hover .secname{color:var(--h1)}
+  .chev{width:9px;font-size:9px;color:var(--ink-faint)}
+  .secname{font-size:9.5px;letter-spacing:.16em;color:var(--h2);text-transform:uppercase;font-weight:600}
+  /* A collapsed section still says whether anything inside needs attention. */
+  .rollup{font-size:8px;font-weight:700;letter-spacing:.08em;padding:1px 4px;border-radius:2px}
+  .rollup.c{color:var(--danger);border:1px solid rgba(224,106,98,.45)}
+  .rollup.w{color:var(--warn);border:1px solid rgba(217,154,62,.45)}
+  .seccount{margin-left:auto;font-size:9px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+
+  .f{padding:0}
+  .frow{display:flex;align-items:baseline;gap:8px;padding:3px 2px;cursor:pointer;line-height:1.45}
+  .frow:hover{background:rgba(232,220,200,0.045)}
+  /* A mark, not a word — it says the same thing in a quarter of the width. */
+  .pip{flex:0 0 10px;width:6px;height:6px;border-radius:50%;background:var(--ink-faint);
+    align-self:center}
+  .critical .pip{background:var(--danger);box-shadow:0 0 7px rgba(224,106,98,.65)}
+  .warn .pip{background:var(--warn)}
+  .info .pip{width:4px;height:4px;opacity:.6}
+  /* NAME leads and carries weight+colour; STATE follows in a dimmer register
+     so a long list can be scanned down one column and not the other. */
+  .nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+  .critical .nm{font-weight:700;color:var(--danger)}
+  .warn .nm{font-weight:600;color:var(--warn)}
+  .info .nm{font-weight:400;color:var(--ink-soft)}
+  .st{font-size:9.5px;color:var(--ink-faint);flex:1;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .acts{display:flex;gap:4px;flex:0 0 auto}
+  .acts code{font-size:8.5px;letter-spacing:.05em;padding:1px 5px;border-radius:2px;
+    color:var(--action);border:1px solid rgba(232,196,106,.4);white-space:nowrap}
+
+  .fdetail{padding:1px 0 8px 20px}
+  .kv{display:flex;gap:7px;font-size:9.5px;line-height:1.55;margin-bottom:1px}
+  .kv .k{color:var(--ink-faint);flex:0 0 26px;text-transform:uppercase;letter-spacing:.08em;
+    font-weight:600}
+  /* Context is italic — a third channel that isn't colour. */
+  .kv .v{color:var(--ink-soft);font-style:italic}
+  .ev{margin-top:4px;font-size:9.5px;color:var(--ink-faint);line-height:1.6;
+    white-space:pre-wrap;word-break:break-word}
+  .cmd{margin-top:7px;font-size:9px}
+  .cmd code{background:rgba(224,185,87,.06);border:1px solid rgba(224,185,87,.2);
+    border-radius:3px;padding:2px 6px;color:var(--action);user-select:all}
+
+  .w{display:flex;gap:10px;padding:2px;font-size:9.5px;line-height:1.6}
+  .w .ts{color:var(--ink-faint);flex:0 0 62px;font-variant-numeric:tabular-nums}
+  .w .kind{flex:0 0 74px;font-weight:600}
+  .w .d{color:var(--ink);word-break:break-word}
+  .k-refused,.k-frontier{color:var(--danger)}
+  .k-done{color:var(--ok)} .k-action{color:var(--action)} .k-dispatch{color:var(--cyan)}
+  .k-audit{color:var(--teal)} .k-headhunter{color:var(--purple)} .k-forge{color:var(--orange)}
+  .k-other{color:var(--ink-faint)}
+
+  .srow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 2px;font-size:10px}
+  .srow .nm{color:var(--ink)} .srow .st{color:var(--ok)}
+  .srow.blind .st{color:var(--danger)} .srow.blind .nm{color:var(--ink-soft)}
+  .srow .why{color:var(--ink-faint);font-size:9px;max-width:58%;text-align:right;line-height:1.5}
+
+  .note{margin-top:24px;font-size:9px;color:var(--ink-faint);line-height:1.7}
+  .err{color:var(--danger);font-size:11px;line-height:1.7;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Vitals</h1>
+      <div class="sub">the body reports on itself</div>
+    </div>
+    <div class="age">snapshot<b id="age">&mdash;</b></div>
+  </header>
+  <div id="main"></div>
+  <div class="note">
+    Sensing happens once per hourly tick (com.creature.maintainer); this view only reads the
+    snapshot it writes. Actions are shown as commands, not buttons: this page is served on a
+    network-reachable port, and a remote-execution endpoint here would be a worse problem than
+    any it could fix. Run them from the menubar app or a terminal.
+  </div>
+</div>
+
+<script>
+  'use strict';
+
+  // Renderers hold no sensing logic. If a number is missing here, the SENSOR
+  // grows (organs/maintainer/snapshot.py) — never this file.
+  var SEVERITIES = ['critical', 'warn', 'info'];
+  // Must match Tab / Finding.tab in CreatureVitals.swift so the surfaces agree.
+  var TABS = ['Issues', 'Procs', 'Board', 'Worker', 'System'];
+  var WORKER_KINDS = ['refused', 'frontier', 'done', 'action', 'dispatch',
+                      'audit', 'headhunter', 'forge'];
+  var tab = 'Issues', openRow = {}, openTile = {}, openGroup = {}, last = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function ageLabel(ms) {
+    if (ms == null) return '—';
+    var m = Math.round(ms / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + 'm ago';
+    var h = Math.round(m / 60);
+    return h < 48 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+  }
+
+  // Must match Finding.tab in CreatureVitals.swift.
+  function tabOf(f) {
+    if (f.id.indexOf('listener-') === 0) return 'Procs';
+    if (f.id.indexOf('board-') === 0) return 'Board';
+    if (f.id.indexOf('worker-') === 0) return 'Worker';
+    if (f.severity === 'info') return 'System';
+    return 'Issues';
+  }
+
+  function n(v) { return typeof v === 'number' ? v : null; }
+
+  // Tiles are built by the organ (organs/maintainer/tiles.py) and shipped in
+  // state.json, so this surface and the menubar cannot disagree about the same
+  // machine. This function only decides how they LOOK.
+  function renderTiles(list) {
+    if (!list || !list.length) return '';
+    return '<div class="tiles">' + list.map(function (t) {
+      var open = !!openTile[t.id];
+      return '<div class="tile ' + esc(t.tone) + (open ? ' open' : '') +
+        '" data-tile="' + esc(t.id) + '">' +
+        '<div class="l">' + esc(t.label) + '</div>' +
+        '<div class="v">' + esc(t.value) + '</div>' +
+        '<div class="s">' + esc(t.sub) + '</div></div>';
+    }).join('') + '</div>' + tileDetail(list);
+  }
+
+  function tileDetail(list) {
+    var id = Object.keys(openTile).filter(function (k) { return openTile[k]; })[0];
+    if (!id) return '';
+    var t = list.filter(function (x) { return x.id === id; })[0];
+    if (!t || !t.detail || !t.detail.length) return '';
+    return '<div class="tiledetail">' + esc(t.detail.join('\n')) + '</div>';
+  }
+
+  // Legacy builder kept only for payloads from an older tick without tiles.
+  function tiles(sensors, summary) {
+    var out = [], m = sensors.memory || {}, p = sensors.power || {},
+        o = sensors.ollama || {}, h = sensors.hygiene || {}, u = sensors.usage_live || {};
+    if (m.available) {
+      out.push(['RAM', m.used_pct + '%', (m.available_gb || 0).toFixed(1) + 'GB free',
+                m.used_pct >= (m.pressure_floor_pct || 85) ? 'warn' : 'ok']);
+    }
+    if (p.available) {
+      var ac = p.on_ac;
+      out.push(['Battery', (p.percent == null ? '?' : p.percent) + '%',
+                ac ? 'AC · ' + (p.state || '') : (p.remaining ? p.remaining + ' left' : p.state),
+                (!ac && p.percent <= (p.low_pct || 25)) ? 'crit' : ac ? 'ok' : 'neutral']);
+    }
+    if (o.up !== undefined) {
+      var loaded = (o.loaded || []).length;
+      out.push(['Ollama', o.up ? (loaded ? loaded + ' up' : 'idle') : 'down',
+                o.up ? ((o.loaded && o.loaded[0] && o.loaded[0].name) ||
+                        ((o.installed || 0) + ' installed')) : 'not responding',
+                o.up ? (loaded ? 'ok' : 'neutral') : 'warn']);
+    }
+    if (h.available) {
+      out.push(['Disk', Math.round(h.free_gb) + 'GB',
+                'of ' + Math.round(h.total_gb) + 'GB free',
+                h.free_gb < (h.headroom_floor_gb || 20) ? 'crit' : 'ok']);
+    }
+    if (u.available && u.turns) {
+      var b = u.billable_tokens || 0;
+      out.push(['Tokens', b >= 1e6 ? (b / 1e6).toFixed(1) + 'M' : Math.round(b / 1000) + 'k',
+                n(u.block_resets_in_hours) != null
+                  ? 'resets ' + u.block_resets_in_hours + 'h' : 'this window', 'neutral']);
+    }
+    out.push(['Health', summary.healthy ? 'ok' : (summary.critical + summary.warn),
+              summary.healthy ? 'nothing to report'
+                              : summary.critical + ' crit · ' + summary.warn + ' warn',
+              summary.critical ? 'crit' : summary.warn ? 'warn' : 'ok']);
+    return '<div class="tiles">' + out.map(function (t) {
+      return '<div class="tile ' + t[3] + '">' +
+        '<div class="l">' + esc(t[0]) + '</div>' +
+        '<div class="v">' + esc(t[1]) + '</div>' +
+        '<div class="s">' + esc(t[2]) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderFinding(f) {
+    var sev = SEVERITIES.indexOf(f.severity) >= 0 ? f.severity : 'info';
+    var acts = f.actions || [];
+    var rel = f.relation || {};
+    var isOpen = !!openRow[f.id];
+
+    var chips = acts.map(function (a) {
+      return '<code>' + esc(a.label || a.action) + '</code>';
+    }).join('');
+
+    // Severity is spelled out as well as coloured: greyscale and colour-blind
+    // readers get the same information as everyone else.
+    // A dot, not a word: the severity token was itself a column of nearly
+    // identical text. NAME leads, STATE follows in a dimmer register, so the
+    // eye can scan one column and skip the other.
+    var d = f.display || {};
+    var nm = d.name || f.title, st = d.state || '';
+    var h = '<div class="f ' + sev + '">' +
+      '<div class="frow" data-row="' + esc(f.id) + '">' +
+        '<span class="pip"></span>' +
+        '<span class="nm">' + esc(nm) + '</span>' +
+        (st ? '<span class="st">' + esc(st) + '</span>' : '') +
+        (chips ? '<span class="acts">' + chips + '</span>' : '') +
+      '</div>' +
+      // What it IS, on the row itself for anything needing attention: a label
+      // like "homebrew.mxcl.pueue" should not require a click to judge.
+      ((sev !== 'info' && rel.belongs_to && !isOpen)
+        ? '<div class="isline">' + esc(rel.belongs_to) + '</div>' : '');
+
+    if (isOpen) {
+      h += '<div class="fdetail">';
+      if (rel.belongs_to) {
+        h += '<div class="kv"><span class="k">is</span><span class="v">' +
+          esc(rel.belongs_to) + '</span></div>';
+      }
+      if (rel.depends_on) {
+        h += '<div class="kv"><span class="k">ties</span><span class="v">' +
+          esc(rel.depends_on) + '</span></div>';
+      }
+      if (f.detail) h += '<div class="ev">' + esc(f.detail) + '</div>';
+      acts.forEach(function (a) {
+        h += '<div class="cmd"><code>creature maintainer apply ' + esc(f.id) +
+          ' --action ' + esc(a.action) + '</code></div>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function renderGroups(groups, tabItems) {
+    var ids = {}; tabItems.forEach(function (f) { ids[f.id] = f; });
+    var out = '', seen = {};
+    (groups || []).forEach(function (g) {
+      var mem = (g.members || []).filter(function (m) { return ids[m.id]; })
+                                 .map(function (m) { return ids[m.id]; });
+      if (!mem.length) return;
+      mem.forEach(function (m) { seen[m.id] = 1; });
+      if (mem.length === 1) { out += renderFinding(mem[0]); return; }
+      var open = !!openGroup[g.key];
+      var sev = mem.some(function (m) { return m.severity === 'critical'; }) ? 'critical'
+              : mem.some(function (m) { return m.severity === 'warn'; }) ? 'warn' : 'info';
+      out += '<div class="grp ' + sev + '"><div class="ghead" data-grp="' + esc(g.key) + '">' +
+        '<span class="chev">' + (open ? 'v' : '&gt;') + '</span>' +
+        '<span class="glabel">' + esc(g.label) + '</span>' +
+        '<span class="gcount">' + mem.length + '</span></div>' +
+        (open ? mem.map(renderFinding).join('') : '') + '</div>';
+    });
+    // Anything the organ did not cluster still has to appear.
+    tabItems.forEach(function (f) { if (!seen[f.id]) out += renderFinding(f); });
+    return out;
+  }
+
+  function renderWorkerRow(r) {
+    var kind = String(r.kind || '?');
+    var cls = WORKER_KINDS.indexOf(kind) >= 0 ? 'k-' + kind : 'k-other';
+    var ts = String(r.ts || '');
+    return '<div class="w"><span class="ts">' +
+      esc(ts.length >= 19 ? ts.substr(11, 8) : ts) + '</span>' +
+      '<span class="kind ' + cls + '">' + esc(kind) + '</span>' +
+      '<span class="d">' + esc(r.detail) + '</span></div>';
+  }
+
+  function renderSensors(sensors) {
+    return Object.keys(sensors || {}).map(function (n) {
+      var s = sensors[n] || {}, blind = !s.available;
+      return '<div class="srow' + (blind ? ' blind' : '') + '">' +
+        '<span class="nm">' + esc(n) + '</span>' +
+        (blind ? '<span class="why">' + esc(s.reason || 'unavailable') + '</span>' : '') +
+        '<span class="st">' + (blind ? 'BLIND' : 'ok') + '</span></div>';
+    }).join('');
+  }
+
+  function section(name, count, body, items) {
+    var isOpen = !!openSec[name];
+    var crit = (items || []).filter(function (f) { return f.severity === 'critical'; }).length;
+    var warn = (items || []).filter(function (f) { return f.severity === 'warn'; }).length;
+    var roll = (crit ? '<span class="rollup c">' + crit + ' CRIT</span>' : '') +
+               (warn ? '<span class="rollup w">' + warn + ' WARN</span>' : '');
+    return '<div class="sec"><div class="sechead" data-sec="' + esc(name) + '">' +
+      '<span class="chev">' + (isOpen ? 'v' : '&gt;') + '</span>' +
+      '<span class="secname">' + esc(name) + '</span>' + roll +
+      '<span class="seccount">' + count + '</span></div>' +
+      (isOpen ? body : '') + '</div>';
+  }
+
+  function render(d) {
+    last = d;
+    var main = document.getElementById('main');
+    document.getElementById('age').textContent = ageLabel(d.ageMs);
+    if (d.error) { main.innerHTML = '<div class="err">' + esc(d.error) + '</div>'; return; }
+
+    var s = d.summary || {}, findings = d.findings || [];
+    var worker = (d.sensors || {}).worker || {}, workerRows = worker.rows || [];
+    var html = '';
+
+    html += '<div class="headline' + (s.healthy ? ' ok' : '') + '">' +
+      (s.healthy ? 'body healthy'
+                 : '<span class="n">' + (s.critical || 0) + '</span> critical &middot; ' +
+                   '<span class="n">' + (s.warn || 0) + '</span> warn') + '</div>';
+
+    if (!d.alive) {
+      html += '<div class="stalewarn">This snapshot is stale &mdash; the hourly tick appears ' +
+        'to have stopped. These numbers describe the past, not now.</div>';
+    }
+
+    html += (d.tiles && d.tiles.length)
+      ? renderTiles(d.tiles) : tiles(d.sensors || {}, s);
+
+    // One section at a time: the tab bar carries each section's worst severity
+    // so you can see where to look without opening anything.
+    html += '<div class="tabs">' + TABS.map(function (t) {
+      var items = findings.filter(function (f) { return tabOf(f) === t; });
+      var count = items.length + (t === 'Worker' ? workerRows.length : 0);
+      var worst = items.some(function (f) { return f.severity === 'critical'; }) ? 'c'
+                : items.some(function (f) { return f.severity === 'warn'; }) ? 'w' : '';
+      return '<button data-tab="' + t + '" class="' + (tab === t ? 'on' : '') + '">' +
+        esc(t) + (count ? '<span class="n ' + worst + '">' + count + '</span>' : '') +
+        '</button>';
+    }).join('') + '</div>';
+
+    // Group rows, not a flat wall: working memory holds 3-5 things, and a
+    // list of sixteen identically-shaped rows is skimmed, not read.
+    var items = findings.filter(function (f) { return tabOf(f) === tab; });
+    var body = renderGroups(d.groups || [], items);
+    if (tab === 'Worker') body += workerRows.map(renderWorkerRow).join('');
+    if (tab === 'System') body += renderSensors(d.sensors);
+    if (!body) {
+      body = '<div class="empty">' +
+        (tab === 'Issues' ? 'nothing needs attention' : 'nothing here') + '</div>';
+    }
+    html += body;
+
+    main.innerHTML = html;
+    wire();
+  }
+
+  function wire() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (el) {
+      el.addEventListener('click', function () {
+        tab = el.getAttribute('data-tab'); openRow = {}; render(last);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.ghead'), function (el) {
+      el.addEventListener('click', function () {
+        var k = el.getAttribute('data-grp'); openGroup[k] = !openGroup[k]; render(last);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-tile');
+        var was = openTile[id]; openTile = {}; openTile[id] = !was; render(last);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.frow'), function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-row'); openRow[id] = !openRow[id]; render(last);
+      });
+    });
+  }
+
+  // Same origin as the cockpit, so the same stored token works. ?t= is accepted
+  // for a bookmarkable URL and scrubbed from the address bar afterwards.
+  var TOKEN_KEY = 'ff-token';
+
+  function token() {
+    try {
+      var qs = new URLSearchParams(location.search);
+      var t = (qs.get('t') || qs.get('token') || '').trim();
+      if (t) {
+        localStorage.setItem(TOKEN_KEY, t);
+        qs.delete('t'); qs.delete('token');
+        history.replaceState(null, '', location.pathname +
+          (qs.toString() ? '?' + qs : '') + location.hash);
+        return t;
+      }
+      return localStorage.getItem(TOKEN_KEY) || '';
+    } catch (e) { return ''; }
+  }
+
+  function load() {
+    var t = token();
+    fetch('/api/maintainer/state', {
+      headers: t ? { accept: 'application/json', Authorization: 'Bearer ' + t }
+                 : { accept: 'application/json' }
+    })
+      .then(function (r) {
+        if (r.status === 401) {
+          throw new Error('unauthorized — open the cockpit at / and sign in first, ' +
+            'or load this page as /vitals?t=YOUR_TOKEN');
+        }
+        return r.json();
+      })
+      .then(render)
+      .catch(function (e) { render({ error: e.message }); });
+  }
+
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>

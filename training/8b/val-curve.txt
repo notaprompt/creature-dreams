@@ -1,0 +1,13 @@
+Iter 1: Val loss 3.098
+Iter 50: Val loss 2.813
+Iter 100: Val loss 2.658
+Iter 150: Val loss 2.374
+Iter 200: Val loss 2.335
+Iter 250: Val loss 2.785
+Iter 300: Val loss 2.653
+Iter 350: Val loss 2.502
+Iter 400: Val loss 2.511
+Iter 450: Val loss 2.728
+Iter 500: Val loss 2.774
+Iter 550: Val loss 2.578
+Iter 600: Val loss 2.575

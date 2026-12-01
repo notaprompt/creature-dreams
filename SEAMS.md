@@ -1,0 +1,9 @@
+# Where I left it
+
+**Dreams into weights.** REM can write a quoted situation and response to a curriculum file. The December inventory found the feature switched off. The voice data prep reads a different set of sources. Crossing that gap would require deciding who wrote the target response and deduplicating examples across nights. The historical adapter runs were separate. Everyday inference with one of those adapters remains unverified. [Emitter](memory/src/dream-curriculum.ts) · [Training](training/README.md)
+
+**What a correction costs.** A correction leaves a replacement ID on the old record and a `supersedes` edge in the graph. Retrieval consults the edge for validity. In a fresh SQLite test from the October audit, pruning a weakened edge took the old claim's validity from 0 back to 1 while its replacement ID was still there. An association can fade. A correction needs to survive that. [Retrieval](memory/src/retrieval.ts) · [Edge updates](memory/src/hebbian.ts)
+
+**What the journal can tell you.** A row records that the writer ran. REM fills in its post-sleep pressure as 30% of the starting value and supplies zeros for several maintenance counters. Use NREM's own results for what got pruned. At high pressure a generated insight can carry source IDs. A source ID tells you what the model read. Whether it supports the conclusion still takes judgment. [REM](memory/src/dream-rem.ts) · [NREM](memory/src/dream-nrem.ts)
+
+**How much steering the self-model gets.** The last snapshot can promote a tag match in an existing shortlist. Short substrings can match by accident. Dream journals and self-model snapshots are excluded from the ordinary seed pool. The feedback I meant to keep is the focus term affecting the order in the following cycle. [Selection](memory/src/dream-seeding.ts) · [Reordering](memory/src/self-model.ts)

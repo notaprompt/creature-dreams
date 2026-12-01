@@ -1,0 +1,34 @@
+{
+  "name": "creature-dreams-memory",
+  "version": "0.2.0",
+  "description": "ForgeFrame memory and dream engine, inspection snapshot",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "demo": "npm run build --silent && node example.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "22.19.13",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  },
+  "private": true
+}

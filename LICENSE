@@ -1,0 +1,7 @@
+License scope
+
+ForgeFrame's memory library and the ForgeFrame server excerpt retain their
+original MIT notices in memory/LICENSE and daemon/LICENSE respectively.
+The artwork retains the terms documented in
+cockpit/. Other first-party materials are provided for inspection. No additional
+license grant for those materials is made by this snapshot.

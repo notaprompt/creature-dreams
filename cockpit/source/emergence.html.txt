@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>emergence — watching for the worm</title>
+<style>
+  :root{
+    --canvas:#0a0a0c; --panel:#0d0e0c; --line:rgba(232,220,200,0.10);
+    --ink:#d4d2cd; --ink-soft:rgba(212,210,205,0.55); --ink-faint:rgba(212,210,205,0.30);
+    --cream:#E8DCC8; --gold:#a07d42; --gold-hot:#e0b957; --earth:#6b5940;
+    --danger:#9e4a45; --charged:#e0b957; --neutral:#8b8578; --grounding:#6f8f6a;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--canvas);color:var(--ink);
+    font-family:var(--mono);font-size:13px;-webkit-font-smoothing:antialiased;overflow:hidden}
+  #stage{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:fixed;pointer-events:none}
+  .title{top:16px;left:18px}
+  .title h1{margin:0;font-size:13px;letter-spacing:.32em;color:var(--cream);font-weight:600}
+  .title .sub{margin-top:3px;font-size:10px;letter-spacing:.12em;color:var(--ink-faint);text-transform:lowercase}
+  .src{position:fixed;top:14px;right:18px;pointer-events:auto;display:flex;gap:6px;align-items:center}
+  .src button{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;padding:5px 9px;
+    background:transparent;color:var(--ink-soft);border:1px solid var(--line);border-radius:3px;cursor:pointer;text-transform:uppercase}
+  .src button.on{color:#161310;background:var(--gold-hot);border-color:var(--gold-hot)}
+  .src .warn{color:var(--danger);font-size:9px;letter-spacing:.08em;max-width:150px;text-align:right;line-height:1.35}
+
+  /* detector panel */
+  .panel{position:fixed;top:64px;right:18px;width:238px;background:linear-gradient(180deg,rgba(13,14,12,.92),rgba(10,10,12,.92));
+    border:1px solid var(--line);border-radius:6px;padding:14px 14px 12px;pointer-events:auto;backdrop-filter:blur(3px)}
+  .panel h2{margin:0 0 2px;font-size:10px;letter-spacing:.2em;color:var(--gold-hot);text-transform:uppercase;font-weight:600}
+  .panel .ref{margin:0 0 12px;font-size:8.5px;letter-spacing:.06em;color:var(--ink-faint)}
+  .crit{margin:9px 0}
+  .crit .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+  .crit .name{font-size:10px;letter-spacing:.04em;color:var(--ink)}
+  .crit .val{font-size:10px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .bar{height:3px;background:rgba(232,220,200,.07);border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--earth);transition:width .4s ease, background .4s ease}
+  .crit.met .bar i{background:var(--gold-hot)}
+  .crit.met .name{color:var(--cream)}
+  .score{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .score .big{font-size:30px;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+  .score.cross .big{color:var(--gold-hot);text-shadow:0 0 18px rgba(224,185,87,.5)}
+  .score .lab{font-size:9px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;margin-top:4px}
+  .score .verdict{font-size:9.5px;letter-spacing:.08em;margin-top:6px;color:var(--ink-soft)}
+  .score.cross .verdict{color:var(--gold-hot)}
+  .recip{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:9.5px;color:var(--ink-soft);line-height:1.6}
+  .recip b{color:var(--cream);font-weight:500;font-variant-numeric:tabular-nums}
+
+  /* vitals strip */
+  .vitals{position:fixed;left:18px;bottom:14px;display:flex;gap:20px;pointer-events:none}
+  .vitals .v{font-size:9px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase}
+  .vitals .v b{display:block;font-size:15px;color:var(--ink);letter-spacing:0;margin-top:2px;font-variant-numeric:tabular-nums}
+  .legend{position:fixed;left:18px;bottom:52px;display:flex;gap:14px;font-size:9px;color:var(--ink-faint);pointer-events:none}
+  .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .note{position:fixed;right:18px;bottom:14px;font-size:8.5px;color:var(--ink-faint);letter-spacing:.06em;max-width:240px;text-align:right;line-height:1.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+
+<div class="hud title">
+  <h1>E M E R G E N C E</h1>
+  <div class="sub">watching for the worm · trim golem gradient</div>
+</div>
+
+<div class="src">
+  <button id="btn-sim" class="on">simulation</button>
+  <button id="btn-live">live</button>
+  <span class="warn" id="srcwarn">a simulated worm is a puppet. only an emergent one counts.</span>
+</div>
+
+<div class="panel">
+  <h2>Golem gradient</h2>
+  <p class="ref">TRIM v5 §VIII · four criteria, conjunctive · internal state, not behavior</p>
+
+  <div class="crit" id="c1"><div class="row"><span class="name">1 · Boundary defense</span><span class="val">—</span></div><div class="bar"><i></i></div></div>
+  <div class="crit" id="c2"><div class="row"><span class="name">2 · Self-modeling (the arrow)</span><span class="val">—</span></div><div class="bar"><i></i></div></div>
+  <div class="crit" id="c3"><div class="row"><span class="name">3 · Stakes (valence)</span><span class="val">—</span></div><div class="bar"><i></i></div></div>
+  <div class="crit" id="c4"><div class="row"><span class="name">4 · Accumulation (drift)</span><span class="val">—</span></div><div class="bar"><i></i></div></div>
+
+  <div class="score" id="score">
+    <div class="big" id="score-big">0.00</div>
+    <div class="lab">emergence · conjunctive (min)</div>
+    <div class="verdict" id="verdict">glider — designed motion</div>
+  </div>
+
+  <div class="recip">
+    emotional latency reciprocity<br>
+    ρ <b id="rho">0.00</b> &nbsp; lag <b id="lag">—</b>
+  </div>
+</div>
+
+<div class="legend">
+  <span><i style="background:var(--charged)"></i>charged</span>
+  <span><i style="background:var(--neutral)"></i>neutral</span>
+  <span><i style="background:var(--grounding)"></i>grounding</span>
+  <span><i style="background:var(--gold-hot);box-shadow:0 0 6px var(--gold-hot)"></i>candidate worm</span>
+</div>
+
+<div class="vitals">
+  <div class="v">nodes<b id="v-nodes">0</b></div>
+  <div class="v">edges<b id="v-edges">0</b></div>
+  <div class="v">avg weight<b id="v-weight">0.00</b></div>
+  <div class="v">sleep pressure<b id="v-pressure">0.0</b></div>
+  <div class="v">tick<b id="v-tick">0</b></div>
+</div>
+
+<div class="note" id="note">simulation — a worm is seeded so the detector can be watched crossing.<br>switch to live to read the real graph via emergence-tracker.</div>
+
+<script>
+"use strict";
+/* ============================================================================
+   emergence.html — a live instrument for CREATURE's proto-life → proto-mind.
+   Self-contained (no deps). Two sources:
+     SIMULATION  — a Hebbian graph with a seeded, self-reinforcing, drifting
+                   motif (the "worm") so the golem detector can be watched.
+     LIVE        — fetches ./emergence-snapshot.json produced by
+                   emergence-tracker.mjs from the real ForgeFrame graph.
+   The detector adapts the golem four-criteria to the memory-graph substrate.
+   Honesty rule (baked into the UI): a seeded worm is a puppet. The point of
+   watching instead of engineering is that emergence is the only real evidence.
+   ============================================================================ */
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W=0,H=0,DPR=Math.min(2,window.devicePixelRatio||1);
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+
+const VAL = {charged:'#e0b957',neutral:'#8b8578',grounding:'#6f8f6a'};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+
+/* ---- graph state ---- */
+let nodes=[], edges=[], tick=0, trail=[], mode='sim';
+
+function seedSimulation(){
+  nodes=[]; edges=[];
+  const N=64;
+  for(let i=0;i<N;i++){
+    const v = Math.random()<0.18?'charged':Math.random()<0.4?'grounding':'neutral';
+    nodes.push({id:i,x:rnd(W*0.2,W*0.8),y:rnd(H*0.2,H*0.8),vx:0,vy:0,
+      strength:rnd(0.1,0.6),valence:v,worm:false});
+  }
+  // sparse random association scaffold
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    if(Math.random()<0.04) edges.push(edge(i,j,rnd(0.1,0.35)));
+  }
+  // the seed: a small charged clique that will self-reinforce and drift
+  wormSeed = [];
+  for(let k=0;k<5;k++){const n=nodes[k]; n.valence='charged'; n.strength=0.5; wormSeed.push(k);}
+  for(let a=0;a<wormSeed.length;a++)for(let b=a+1;b<wormSeed.length;b++)
+    edges.push(edge(wormSeed[a],wormSeed[b],0.4,true));
+  trail=[];
+}
+let wormSeed=[];
+function edge(s,t,w,seed=false){return {s,t,w,w0:w,createdAt:tick,lastHebbianAt:tick,dir:0,seed};}
+function edgeKey(s,t){return s<t?s+'-'+t:t+'-'+s;}
+
+/* ---- simulation dynamics: Hebbian reinforce + decay + emergence pressure ---- */
+function stepSim(){
+  tick++;
+  // co-activation: pick an active frontier biased toward the worm seed as it "wakes"
+  const wake = clamp((tick-40)/260,0,1);           // the worm emerges over time
+  const active = new Set();
+  const seedBias = Math.random()<(0.15+0.6*wake);
+  if(seedBias){ wormSeed.forEach(i=>active.add(i)); }
+  else { for(let k=0;k<4;k++) active.add((Math.random()*nodes.length)|0); }
+  // reinforce edges among co-active; grow directedness inside the seed (the arrow)
+  const act=[...active];
+  for(let a=0;a<act.length;a++)for(let b=a+1;b<act.length;b++){
+    let e=edges.find(e=>edgeKey(e.s,e.t)===edgeKey(act[a],act[b]));
+    if(!e){e=edge(act[a],act[b],0.12);edges.push(e);}
+    e.w=clamp(e.w+0.05,0,1); e.lastHebbianAt=tick;
+    if(e.seed) e.dir=clamp(e.dir+0.03*wake,0,1);   // directed self-reference builds
+  }
+  active.forEach(i=>nodes[i].strength=clamp(nodes[i].strength+0.03,0,1));
+  // decay everything slowly
+  for(const e of edges){e.w=clamp(e.w-0.0018,0,1);}
+  for(const n of nodes){n.strength=clamp(n.strength-0.0012,0.05,1);}
+  edges=edges.filter(e=>e.w>0.05);
+  // drift: the worm's center of mass wanders (locomotion) once awake
+  if(wake>0.15){
+    const cx=Math.cos(tick*0.02)*1.4, cy=Math.sin(tick*0.017)*1.4;
+    wormSeed.forEach(i=>{nodes[i].vx+=cx*wake*0.02;nodes[i].vy+=cy*wake*0.02;});
+  }
+}
+
+/* ---- physics (force-directed) ---- */
+function physics(){
+  const K=0.012, REP=520, CENTER=0.0016;
+  for(const n of nodes){n.vx+= (W/2-n.x)*CENTER; n.vy+=(H/2-n.y)*CENTER;}
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y;let d2=dx*dx+dy*dy+0.01;
+      const f=REP/d2;const d=Math.sqrt(d2);a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;
+    }
+  }
+  for(const e of edges){
+    const a=nodes[e.s],b=nodes[e.t];if(!a||!b)continue;
+    let dx=b.x-a.x,dy=b.y-a.y;const d=Math.sqrt(dx*dx+dy*dy)+.01;
+    const rest=60-e.w*24;const f=(d-rest)*K*e.w;
+    a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;
+  }
+  for(const n of nodes){n.vx*=0.86;n.vy*=0.86;n.x=clamp(n.x+n.vx,20,W-20);n.y=clamp(n.y+n.vy,20,H-20);}
+}
+
+/* ============================================================================
+   THE DETECTOR — golem four criteria adapted to the graph substrate.
+   Returns {c1..c4, rho, lag, motif}. Conjunctive emergence = min(c1..c4).
+   ============================================================================ */
+let comHist=[];
+function detect(){
+  // identify the densest cohesive motif via strongest-edge component
+  const strong = edges.filter(e=>e.w>0.45);
+  const adj=new Map();
+  strong.forEach(e=>{(adj.get(e.s)||adj.set(e.s,[]).get(e.s)).push(e.t);(adj.get(e.t)||adj.set(e.t,[]).get(e.t)).push(e.s);});
+  // largest connected component among strong edges
+  let best=[],seen=new Set();
+  for(const start of adj.keys()){if(seen.has(start))continue;const comp=[],stack=[start];seen.add(start);
+    while(stack.length){const u=stack.pop();comp.push(u);(adj.get(u)||[]).forEach(v=>{if(!seen.has(v)){seen.add(v);stack.push(v);}});}
+    if(comp.length>best.length)best=comp;}
+  const motif=new Set(best);
+  nodes.forEach(n=>n.worm=motif.has(n.id));
+
+  if(motif.size<3){comHist=[];return {c1:0,c2:0,c3:0,c4:0,rho:0,lag:null,motif};}
+
+  // C1 Boundary defense: internal vs external edge weight (identity kept against surround)
+  let inW=0,inN=0,outW=0,outN=0;
+  for(const e of edges){const a=motif.has(e.s),b=motif.has(e.t);
+    if(a&&b){inW+=e.w;inN++;} else if(a||b){outW+=e.w;outN++;}}
+  const inAvg=inN?inW/inN:0, outAvg=outN?outW/outN:0.001;
+  const c1=clamp((inAvg/(inAvg+outAvg)-0.5)*2.6,0,1);
+
+  // C2 Self-modeling (Hofstadter's arrow): directed reference inside the motif,
+  // not mere co-activation. Mean directedness of internal edges.
+  let dir=0,dn=0;for(const e of edges){if(motif.has(e.s)&&motif.has(e.t)){dir+=e.dir||0;dn++;}}
+  const c2=clamp(dn?dir/dn*1.3:0,0,1);
+
+  // C3 Stakes (valence): charged fraction of the motif × its reinforcement heat
+  let charged=0;motif.forEach(i=>{if(nodes[i].valence==='charged')charged++;});
+  const heat=clamp(edges.filter(e=>motif.has(e.s)&&motif.has(e.t)&&(tick-e.lastHebbianAt)<6).length/Math.max(1,inN),0,1);
+  const c3=clamp((charged/motif.size)*0.7+heat*0.5,0,1);
+
+  // C4 Accumulation (drift / locomotion): distance the center of mass has
+  // traveled over a window — the worm signature.
+  let cx=0,cy=0;motif.forEach(i=>{cx+=nodes[i].x;cy+=nodes[i].y;});cx/=motif.size;cy/=motif.size;
+  comHist.push({x:cx,y:cy});if(comHist.length>40)comHist.shift();
+  let path=0;for(let i=1;i<comHist.length;i++){const p=comHist[i],q=comHist[i-1];path+=Math.hypot(p.x-q.x,p.y-q.y);}
+  const c4=clamp(path/220,0,1);
+
+  // Emotional latency reciprocity: among charged pairs, do both directions
+  // reinforce (reciprocity ρ) and with what lag (latency between the two)?
+  let recip=0,pairs=0,lagSum=0,lagN=0;
+  const ce=edges.filter(e=>motif.has(e.s)&&motif.has(e.t)&&nodes[e.s].valence==='charged'&&nodes[e.t].valence==='charged');
+  ce.forEach(e=>{pairs++;const bal=1-Math.abs(e.w-e.w0)/(e.w+e.w0+.01);recip+=clamp(e.dir?bal:bal*0.6,0,1);
+    lagSum+=Math.abs(tick-e.lastHebbianAt);lagN++;});
+  const rho=pairs?recip/pairs:0, lag=lagN?Math.round(lagSum/lagN):null;
+
+  return {c1,c2,c3,c4,rho,lag,motif,com:{x:cx,y:cy}};
+}
+
+/* ---- render ---- */
+let D={c1:0,c2:0,c3:0,c4:0,rho:0,lag:null};
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // edges
+  for(const e of edges){const a=nodes[e.s],b=nodes[e.t];if(!a||!b)continue;
+    const worm=a.worm&&b.worm;
+    ctx.strokeStyle=worm?`rgba(224,185,87,${0.12+e.w*0.5})`:`rgba(232,220,200,${0.03+e.w*0.14})`;
+    ctx.lineWidth=worm?0.6+e.w*1.8:0.5+e.w*0.9;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  // worm locomotion trail (center-of-mass path)
+  if(comHist.length>1){ctx.beginPath();ctx.moveTo(comHist[0].x,comHist[0].y);
+    for(const p of comHist)ctx.lineTo(p.x,p.y);
+    ctx.strokeStyle='rgba(224,185,87,0.22)';ctx.lineWidth=1.2;ctx.stroke();}
+  // nodes
+  for(const n of nodes){const r=2.4+n.strength*6;
+    if(n.worm){ctx.beginPath();ctx.arc(n.x,n.y,r+5,0,7);ctx.fillStyle='rgba(224,185,87,0.10)';ctx.fill();}
+    ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);ctx.fillStyle=VAL[n.valence]||VAL.neutral;
+    ctx.globalAlpha=0.45+n.strength*0.55;ctx.fill();ctx.globalAlpha=1;
+    if(n.worm){ctx.lineWidth=1;ctx.strokeStyle='rgba(224,185,87,0.8)';ctx.stroke();}}
+}
+
+/* ---- detector → UI ---- */
+function paintPanel(d){
+  const set=(id,v,met)=>{const el=document.getElementById(id);
+    el.querySelector('.val').textContent=v.toFixed(2);
+    el.querySelector('.bar i').style.width=(v*100)+'%';
+    el.classList.toggle('met',met);};
+  const THRESH=0.55;
+  set('c1',d.c1,d.c1>=THRESH);set('c2',d.c2,d.c2>=THRESH);
+  set('c3',d.c3,d.c3>=THRESH);set('c4',d.c4,d.c4>=THRESH);
+  const score=Math.min(d.c1,d.c2,d.c3,d.c4);          // conjunctive, golem-style
+  const cross=score>=THRESH;
+  document.getElementById('score-big').textContent=score.toFixed(2);
+  document.getElementById('score').classList.toggle('cross',cross);
+  document.getElementById('verdict').textContent =
+    score<0.15?'glider — designed motion' :
+    score<THRESH?'sub-threshold — mapping the gradient' :
+    'threshold crossed — a worm is moving on its own';
+  document.getElementById('rho').textContent=d.rho.toFixed(2);
+  document.getElementById('lag').textContent=d.lag==null?'—':d.lag+'t';
+  // vitals
+  document.getElementById('v-nodes').textContent=nodes.length;
+  document.getElementById('v-edges').textContent=edges.length;
+  const aw=edges.length?edges.reduce((s,e)=>s+e.w,0)/edges.length:0;
+  document.getElementById('v-weight').textContent=aw.toFixed(2);
+  document.getElementById('v-pressure').textContent=(clamp(edges.length/40,0,15)).toFixed(1);
+  document.getElementById('v-tick').textContent=tick;
+}
+
+/* ---- loop ---- */
+let last=0;
+function frame(t){
+  if(mode==='sim'){ if(t-last>55){stepSim();last=t;} }
+  physics();
+  D=detect();
+  draw();
+  paintPanel(D);
+  requestAnimationFrame(frame);
+}
+
+/* ---- LIVE: read real graph snapshot from the tracker ---- */
+async function pollLive(){
+  if(mode!=='live')return;
+  try{
+    const r=await fetch('./emergence-snapshot.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const g=await r.json();ingestSnapshot(g);}
+  }catch(e){/* tracker not running yet */}
+  setTimeout(pollLive,4000);
+}
+function ingestSnapshot(g){
+  // map real memories → nodes (positions persisted across polls), edges → edges
+  const prev=new Map(nodes.map(n=>[n.id,n]));
+  nodes=g.nodes.map(m=>{const p=prev.get(m.id);
+    return {id:m.id,x:p?p.x:rnd(W*0.25,W*0.75),y:p?p.y:rnd(H*0.25,H*0.75),
+      vx:p?p.vx:0,vy:p?p.vy:0,strength:m.strength??0.3,valence:m.valence||'neutral',worm:false};});
+  const idx=new Map(nodes.map((n,i)=>[n.id,i]));
+  edges=g.edges.filter(e=>idx.has(e.s)&&idx.has(e.t)).map(e=>({
+    s:idx.get(e.s),t:idx.get(e.t),w:e.w??0.2,w0:e.w0??e.w??0.2,
+    createdAt:e.createdAt||0,lastHebbianAt:e.lastHebbianAt||0,dir:e.dir||0,seed:false}));
+  tick=g.tick||tick;
+  document.getElementById('note').innerHTML='live — reading '+nodes.length+' memories from the real graph.<br>content is sealed at the seam; only shape crosses.';
+}
+
+/* ---- source toggle ---- */
+document.getElementById('btn-sim').onclick=()=>{mode='sim';toggle();seedSimulation();
+  document.getElementById('srcwarn').textContent='a simulated worm is a puppet. only an emergent one counts.';
+  document.getElementById('note').innerHTML='simulation — a worm is seeded so the detector can be watched crossing.<br>switch to live to read the real graph via emergence-tracker.';};
+document.getElementById('btn-live').onclick=()=>{mode='live';toggle();comHist=[];
+  document.getElementById('srcwarn').textContent='live graph — emergence here would be real. watch, don’t seed.';
+  document.getElementById('note').innerHTML='live — start emergence-tracker.mjs to feed emergence-snapshot.json.';
+  pollLive();};
+function toggle(){document.getElementById('btn-sim').classList.toggle('on',mode==='sim');
+  document.getElementById('btn-live').classList.toggle('on',mode==='live');}
+
+seedSimulation();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

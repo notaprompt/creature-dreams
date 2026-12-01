@@ -1,0 +1,45 @@
+/* Navigation in this edition works as ordinary browser anchors, including file://. */
+a {color:var(--gold-hot);text-underline-offset:.2em}
+a:focus-visible,article:target {outline:2px solid var(--gold-hot);outline-offset:-2px}
+.brand,.door {text-decoration:none}
+.sidebar .door-cap {color:var(--gold-hot)}
+.brand-name {font:600 15px/1.2 var(--font-display);color:var(--gold)}
+.refs,.fixture-note {font:13px/1.65 var(--font-ui);margin:1em 0;color:var(--parch)}
+#den,#journal,#dreamer {position:absolute;inset:0}
+#journal,#dreamer {display:none}
+body:has(#journal:target,#dream:target,#map-note:target,#sound-note:target,#dreamer:target) #den {display:none}
+body:has(#journal:target,#dream:target,#map-note:target,#sound-note:target) #journal {display:block}
+#dreamer:target {display:block;overflow:auto;padding:clamp(24px,6vw,75px)}
+#den-stage {flex-shrink:1;min-height:0}
+.den-obj.object,.jn-entry,.inspector-dream-oneliner {cursor:default}
+.jn-frame {min-height:0}
+.jn-feed {min-height:0}
+.jn-title,.self-k {font-weight:normal}
+.statusbar {font:12px var(--font-ui);color:var(--parch)}
+@media(min-width:901px){
+  .sidebar .door {padding:6px 4px}
+  .sidebar .door-stamp {height:clamp(52px,10vh,90px)}
+  .sidebar .door-crown {width:clamp(38px,6vh,60px)}
+}
+@media(max-width:900px){
+  html,body {height:100%;margin:0}
+  [data-theme="void"] .cockpit {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0;height:100dvh}
+  [data-theme="void"] .sidebar {display:flex!important;grid-row:1;flex-direction:row;align-items:center;gap:12px;padding:8px 12px;overflow:auto}
+  .sidebar nav {display:flex;align-items:center;gap:12px}
+  .sidebar .brand {margin:0;padding:0}
+  .sidebar .brand-sub,.doors-head,.door-plate,.sidebar .sigil {display:none}
+  .sidebar .door {padding:8px 0;border:0;min-height:44px;justify-content:center}
+  .door-cap {font-size:11px}
+  .main-area {height:100%;grid-row:2;grid-column:1}
+  #den-stage {height:min(69dvh,110vw)}
+  .inspector {display:none!important}
+  [data-theme="void"] .statusbar {display:flex!important;grid-row:3;grid-column:1;padding:7px 12px;min-height:30px}
+  .jn-feed {padding:8px 18px 36px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:480px){
+  [data-theme="void"] .sidebar {gap:8px;padding:3px 8px}
+  .sidebar .brand-name {font-size:13px;letter-spacing:.14em}
+  .sidebar nav {flex:1;justify-content:space-around;gap:6px}
+  .sidebar .door-cap {letter-spacing:.06em;margin:0}
+}

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 514" width="820" height="514" role="img" aria-labelledby="title desc">
+  <title id="title">The dream cycle</title>
+  <desc id="desc">In a full sleep cycle, NREM maintains the memory graph before REM selects up to five cross-region seed pairs. The previous self-model's nextFocus reorders the existing shortlist. A human can grade a pair: fire adds a related edge at weight 0.5. The local journal and the separately stored cited insight use seed material. When enabled, the self-model saves a me:state snapshot whose nextFocus feeds the following cycle's ranking.</desc>
+  <style>
+    :root {
+      --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
+      --ink: #20251b; --label: #4b5343; --line: #626d54; --rule: #858f74;
+      --violet: #5d398a; --violet-glass: #eae1f3; --dot: #727e61;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #262922; --olive: #1c2119; --glass: #30352b; --rail: #4f5944;
+        --ink: #f2f0e7; --label: #d1d7c4; --line: #aeb99d; --rule: #78846a;
+        --violet: #d8baff; --violet-glass: #382e48; --dot: #a1ae8c;
+      }
+    }
+    .paper { stop-color: var(--paper); }
+    .olive { stop-color: var(--olive); }
+    .sheet { fill: url(#sheet); stroke: var(--rail); }
+    .grain { fill: var(--dot); opacity: .13; }
+    .panel { fill: var(--glass); fill-opacity: .83; stroke: var(--rail); }
+    .focus-panel { fill: var(--violet-glass); stroke: var(--violet); stroke-opacity: .48; }
+    .rule, .wire, .feedback, .sketch { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .rule { stroke: var(--rule); }
+    .wire { stroke: var(--line); stroke-width: 1.65; }
+    .feedback { stroke: var(--violet); stroke-width: 2.8; }
+    .sketch { stroke: var(--line); stroke-width: 1.4; }
+    .pin { fill: var(--glass); stroke: var(--line); stroke-width: 1.5; }
+    .join { fill: var(--line); }
+    .focus { fill: var(--violet); }
+    text { fill: var(--ink); }
+    .title { font: 48px Georgia, serif; letter-spacing: -1.6px; }
+    .head { font: 600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .code { font: 600 19px ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .note { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--label); }
+    .phase { font: 600 15px ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: 2.5px; fill: var(--label); }
+    .return-label { font: 600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--violet); }
+  </style>
+  <defs>
+    <linearGradient id="sheet" x2="1" y2="1">
+      <stop class="paper"/><stop offset="1" class="olive"/>
+    </linearGradient>
+    <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle class="grain" cx="1.5" cy="1.5" r=".8"/>
+    </pattern>
+  </defs>
+
+  <rect class="sheet" x=".5" y=".5" width="819" height="513" rx="14"/>
+  <rect x="1" y="1" width="818" height="512" rx="14" fill="url(#grain)"/>
+  <text class="title" x="37" y="72">The dream cycle</text>
+
+  <text class="phase" x="40" y="124">NREM</text>
+  <path class="rule" d="M99 118H211"/>
+  <text class="phase" x="244" y="124">REM</text>
+  <path class="rule" d="M292 118H491"/>
+  <text class="return-label" x="773" y="126" text-anchor="end">nextFocus · following cycle</text>
+
+  <!-- Same-cycle connections and the one cross-cycle feedback path -->
+  <path class="wire" d="M213 213H242m-7-5 7 5-7 5M478 213H511m-7-5 7 5-7 5"/>
+  <path class="wire" d="M645 267V308M148 366V320q0-12 12-12H660q12 0 12 12v46
+                        M143 359l5 7 5-7m514 0 5 7 5-7
+                        M406 308v58m-5-7 5 7 5-7"/>
+  <circle class="join" cx="645" cy="308" r="3.5"/>
+  <circle class="join" cx="406" cy="308" r="3.5"/>
+  <path class="feedback" d="M771 418H780q14 0 14-14V158q0-14-14-14H657q-12 0-12 12v3m-5-7 5 7 5-7"/>
+
+  <g>
+    <rect class="panel" x="38" y="161" width="175" height="106" rx="6"/>
+    <path class="sketch" d="M63 194l19-11 22 12m-41-1 18 10 23-9M82 183l-1 21"/>
+    <circle class="pin" cx="63" cy="194" r="3.2"/>
+    <circle class="pin" cx="82" cy="183" r="3.2"/>
+    <circle class="pin" cx="104" cy="195" r="3.2"/>
+    <circle class="pin" cx="81" cy="204" r="3.2"/>
+    <text class="head" x="54" y="232">Graph upkeep</text>
+    <text class="note" x="54" y="253">Decay, prune, scale</text>
+  </g>
+  <g>
+    <rect class="panel" x="244" y="161" width="234" height="106" rx="6"/>
+    <path class="sketch" d="M270 186v15m23-15v15m23-15v15m23-15v15m23-15v15"/>
+    <g class="pin">
+      <circle cx="270" cy="186" r="2.9"/><circle cx="270" cy="201" r="2.9"/>
+      <circle cx="293" cy="186" r="2.9"/><circle cx="293" cy="201" r="2.9"/>
+      <circle cx="316" cy="186" r="2.9"/><circle cx="316" cy="201" r="2.9"/>
+      <circle cx="339" cy="186" r="2.9"/><circle cx="339" cy="201" r="2.9"/>
+      <circle cx="362" cy="186" r="2.9"/><circle cx="362" cy="201" r="2.9"/>
+    </g>
+    <text class="code" x="261" y="230">selectSeeds(…, 5)</text>
+    <text class="note" x="262" y="253">Up to five cross-region pairs</text>
+  </g>
+  <g>
+    <rect class="focus-panel" x="513" y="161" width="258" height="106" rx="6"/>
+    <circle class="focus" cx="542" cy="194" r="4.6"/>
+    <circle class="focus" cx="558" cy="194" r="4.6"/>
+    <circle class="pin" cx="574" cy="194" r="3.9"/>
+    <circle class="pin" cx="590" cy="194" r="3.9"/>
+    <circle class="pin" cx="606" cy="194" r="3.9"/>
+    <text class="head" x="530" y="232">Reorder by focus</text>
+    <text class="note" x="530" y="253">Pairs with matching tags rise</text>
+  </g>
+
+  <g>
+    <rect class="panel" x="38" y="369" width="222" height="111" rx="6"/>
+    <text class="head" x="54" y="401">Human grade</text>
+    <text class="note" x="54" y="428"><tspan font-weight="700">fire</tspan><tspan> → related edge (0.5)</tspan></text>
+    <text class="note" x="54" y="453">shrug / miss → no edge</text>
+  </g>
+  <g>
+    <rect class="panel" x="281" y="369" width="250" height="111" rx="6"/>
+    <text class="head" x="297" y="401">Dream journal</text>
+    <text class="note" x="297" y="428">Local narrative or fallback</text>
+    <text class="note" x="297" y="453">+ optional cited insight</text>
+  </g>
+  <g>
+    <rect class="focus-panel" x="552" y="369" width="219" height="111" rx="6"/>
+    <text class="head" x="568" y="401">Self-model</text>
+    <text class="note" x="568" y="428">Identity, trajectory, tension</text>
+    <text class="note" x="568" y="453">Saves me:state if enabled</text>
+  </g>
+  <circle class="focus" cx="771" cy="418" r="4"/>
+</svg>

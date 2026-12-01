@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="void">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>CREATURE · the den</title>
+  <link rel="stylesheet" href="cockpit.css">
+  <link rel="stylesheet" href="offline.css">
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="cockpit">
+    <aside class="glass sidebar" aria-label="Cockpit rooms">
+      <a class="brand" href="#den">
+        <svg class="sigil" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <g class="s-membrane"><circle class="s-ring" cx="24" cy="24" r="21.5"/><path class="s-tick" d="M24 1.5v3.4M24 46.5v-3.4M1.5 24h3.4M46.5 24h-3.4"/></g>
+          <g class="s-iris"><circle class="s-ring2" cx="24" cy="24" r="15"/><path stroke="var(--earth)" stroke-width=".9" d="M24 9v4m0 22v4M9 24h4m22 0h4M13 13l3 3m16 16 3 3m0-22-3 3M16 32l-3 3"/></g>
+          <circle class="s-glow" cx="24" cy="24" r="10.5"/><circle class="s-pupil" cx="24" cy="24" r="6"/><circle class="s-catch" cx="21.5" cy="21.5" r="1.5"/>
+        </svg>
+        <span class="brand-word"><span class="brand-name">CREATURE</span><span class="brand-sub">forgeframe · sovereign</span></span>
+      </a>
+      <div class="doors-head"><img src="plates/frieze.png" alt="" class="doors-frieze"><div class="nav-label">doors</div></div>
+      <nav>
+        <a class="door" href="#den"><span class="door-plate"><img class="door-crown" src="plates/niche-arch.png" alt=""><img class="door-stamp" src="plates/sigil-den.png" alt=""></span><span class="door-cap">I · den</span></a>
+        <a class="door" href="#dreamer"><span class="door-plate"><img class="door-crown" src="plates/niche-arch.png" alt=""><img class="door-stamp" src="plates/sigil-soul.png" alt=""></span><span class="door-cap">III · soul</span></a>
+        <a class="door" href="#journal"><span class="door-plate"><img class="door-crown" src="plates/niche-arch.png" alt=""><img class="door-stamp" src="plates/sigil-archive.png" alt=""></span><span class="door-cap">IV · archive</span></a>
+      </nav>
+    </aside>
+    <main class="main-area">
+      <section id="den" class="den-view active" aria-label="The den">
+        <div id="den-stage">
+          <img class="den-room" src="plates/den-room.webp" alt="An engraved study with books, instruments and an owl">
+          <a href="#journal" class="den-obj" style="left:2%;bottom:14%;height:38%" title="the forge · memories"><img src="plates/den-hearth.png" alt="Open the memories"></a>
+          <a href="#journal" class="den-obj" style="left:9%;bottom:5%;height:15%" title="the anvil · memories"><img src="plates/den-anvil.png" alt="Open the memories"></a>
+          <span class="den-obj object" style="right:2%;bottom:26%;height:36%"><img src="plates/den-armillary.png" alt="Armillary sphere"></span>
+          <a href="#journal" class="den-obj" style="left:36%;bottom:5%;height:10%" title="the folios · journal"><img src="plates/den-books.png" alt="Open the journal"></a>
+          <a href="#dreamer" class="den-obj" style="left:40%;top:3%;height:19%" title="the winged hour · the dreamer"><img src="plates/hour-mark.png" alt="Open the dreamer"></a>
+          <span class="den-obj object" style="right:22%;bottom:6%;height:24%"><img src="plates/den-candle.png" alt="Candle"></span>
+          <span class="den-obj den-owl" style="left:56%;bottom:6%;height:23%"><img src="plates/den-owl.png" alt="The familiar"></span>
+        </div>
+        <p class="den-hint">the den · it lives here</p>
+      </section>
+      <section id="journal" class="journal-view" aria-label="Journal">
+        <div class="jn-frame">
+          <header class="jn-head"><h1><span class="jn-glyph">◆</span>journal</h1><span class="jn-stat">3 illustrative entries</span></header>
+          <div class="jn-feed">
+            <div class="jn-bigday">October</div>
+            <article class="jn-entry" id="dream"><div class="jn-meta"><span class="jn-date">08 Oct</span>REM · scripted association</div><h2 class="jn-title">A quiet map is ambiguous.</h2><p class="jn-preview">Yesterday’s map and the recorder test might have the same blank spot. Does an empty square mean a quiet shore, or a microphone that never started?</p><p class="refs">Sources &nbsp;<a href="#map-note">Map legend</a> · <a href="#sound-note">Recorder test</a></p></article>
+            <article class="jn-entry" id="map-note"><div class="jn-meta"><span class="jn-date">07 Oct</span>Observation · notebook</div><h2 class="jn-title">Map legend</h2><p class="jn-preview">On the print proof, an unsurveyed grid square has the same pale fill as a surveyed square with no calls recorded.</p></article>
+            <article class="jn-entry" id="sound-note"><div class="jn-meta"><span class="jn-date">05 Oct</span>Observation · bench test</div><h2 class="jn-title">Recorder test</h2><p class="jn-preview">Unplugging the microphone writes a silent track. The little red light stays on.</p></article>
+            <p class="refs"><a href="#dreamer">Read the reflection</a></p>
+          </div>
+        </div>
+      </section>
+      <section id="dreamer" class="self-view" aria-label="The dreamer">
+        <h1 class="self-head">the dreamer, on itself</h1><p class="self-when">08 Oct · illustrative reflection</p>
+        <div class="self-block"><h2 class="self-k">Identity</h2><p class="self-v">I’m keeping the field notes for the sound map.</p></div>
+        <div class="self-block"><h2 class="self-k">Trajectory</h2><p class="self-v">The last two notes both made a quiet reading harder to interpret.</p></div>
+        <div class="self-block"><h2 class="self-k">Tension</h2><p class="self-v">I can connect the bench test to the map. I still don’t know whether any field recording failed.</p></div>
+        <div class="self-block"><h2 class="self-k">Reaching toward</h2><p class="self-v"><span class="self-focus">missing observations</span><span class="self-focus">instrument checks</span></p></div>
+        <div class="self-dreams"><div class="sd-h">dream cycles</div><div class="sd-cyc"><span class="sd-tag rem">REM</span><p class="sd-cyc-n"><a href="#dream">A quiet map is ambiguous.</a></p></div></div>
+      </section>
+    </main>
+    <aside class="glass inspector" aria-label="About this view">
+      <div class="inspector-header"><span class="inspector-title">signal</span></div>
+      <div class="inspector-scroll"><div class="inspector-dream">
+        <p class="inspector-dream-oneliner">Open the folios to see what the night connected.</p>
+        <p class="refs"><a href="#journal">Journal</a> · <a href="#dreamer">The dreamer</a></p>
+        <p class="fixture-note">Offline study. The room comes from the original cockpit. The sound-map entries and reflection are fictional.</p>
+      </div></div>
+    </aside>
+    <footer class="statusbar">CREATURE &nbsp; / &nbsp; offline cockpit &nbsp; / &nbsp; synthetic records</footer>
+  </div>
+</body>
+</html>

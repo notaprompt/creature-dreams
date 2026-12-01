@@ -1,0 +1,27 @@
+model: "mlx-community/Qwen3-30B-A3B-Instruct-2507-4bit-DWQ"
+train: true
+data: "./data"
+adapter_path: "./adapters-voice-v2"
+
+fine_tune_type: lora
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 20.0
+  dropout: 0.05
+
+batch_size: 2
+grad_accumulation_steps: 4
+max_seq_length: 2048
+mask_prompt: true
+
+iters: 400
+save_every: 50
+steps_per_eval: 50
+val_batches: 20
+
+learning_rate: 1.0e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 40
+  arguments: [1.0e-5, 400, 1.0e-6]
