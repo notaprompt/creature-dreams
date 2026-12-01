@@ -25,9 +25,23 @@ try {
   for (const [index, [title, content, tag]] of observations.entries()) {
     store.create({ content, tags: [tag], metadata: { title }, createdAt: now - (3 - index) * 86400000 });
   }
+  const fieldRule = store.create({
+    content: 'Keep nesting locations off the public map.',
+    tags: ['principle', 'missing observations'],
+    metadata: { title: 'Field rule' },
+  });
+  const oldDream = store.create({
+    content: 'Maybe the empty squares trace a fault in the recorder.',
+    tags: ['dream-journal', 'instrument checks'],
+    metadata: { title: 'Previous dream' },
+  });
   const candidates = selectSeeds(store, 5);
+  const seedIds = new Set(candidates.flatMap(pair => pair.memories.map(memory => memory.id)));
   const [pair] = biasSeedsBySelfModel(candidates, snapshot);
   console.log('Field notebook / three fictional observations');
+  for (const record of [fieldRule, oldDream]) {
+    console.log(record.metadata.title + ' in REM shortlist:', seedIds.has(record.id));
+  }
   console.log('First pair without a prior focus:', label(candidates[0]));
   console.log('Prior focus (fixture):', snapshot.nextFocus.join(', '));
   console.log('First pair after reordering:', label(pair));

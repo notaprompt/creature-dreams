@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 424" width="820" height="424" role="img" aria-labelledby="title desc">
+  <title id="title">What memory can become</title>
+  <desc id="desc">In consolidation, the local model drafts a summary of a cluster. Approval saves the summary with source IDs and derived-from links. It becomes a pattern if tagged that way. The design gives the human the decision to make a principle, while the current approval function accepts model-suggested tags. Separately, strength decay and the consolidation cluster scan skip memories tagged principle or voice. NREM leaves edges touching either tag alone. Dream-generated records are filtered out of seeds, while nextFocus may reorder eligible pairs in the following cycle.</desc>
+  <style>
+    :root {
+      --paper: #eeeee4; --olive: #daddca; --glass: #fbfaf4; --rail: #a9af97;
+      --ink: #20251b; --label: #4b5343; --line: #626d54; --rule: #858f74;
+      --violet: #5d398a; --violet-glass: #eae1f3; --dot: #727e61;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #262922; --olive: #1c2119; --glass: #30352b; --rail: #4f5944;
+        --ink: #f2f0e7; --label: #d1d7c4; --line: #aeb99d; --rule: #78846a;
+        --violet: #d8baff; --violet-glass: #382e48; --dot: #a1ae8c;
+      }
+    }
+    .paper { stop-color: var(--paper); }
+    .olive { stop-color: var(--olive); }
+    .sheet { fill: url(#sheet); stroke: var(--rail); }
+    .grain { fill: var(--dot); opacity: .13; }
+    .panel { fill: var(--glass); fill-opacity: .83; stroke: var(--rail); }
+    .focus-panel { fill: var(--violet-glass); stroke: var(--violet); stroke-opacity: .48; }
+    .rule, .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .rule { stroke: var(--rule); }
+    .wire { stroke: var(--line); stroke-width: 1.65; }
+    .wire.intent { stroke: var(--violet); }
+    text { fill: var(--ink); }
+    .title { font: 48px Georgia, serif; letter-spacing: -1.6px; }
+    .head { font: 600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .note { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--label); }
+    .return-label { font: 600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--violet); }
+  </style>
+  <defs>
+    <linearGradient id="sheet" x2="1" y2="1">
+      <stop class="paper"/><stop offset="1" class="olive"/>
+    </linearGradient>
+    <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle class="grain" cx="1.5" cy="1.5" r=".8"/>
+    </pattern>
+  </defs>
+
+  <rect class="sheet" x=".5" y=".5" width="819" height="423" rx="14"/>
+  <rect x="1" y="1" width="818" height="422" rx="14" fill="url(#grain)"/>
+  <text class="title" x="37" y="72">What memory can become</text>
+
+  <text class="note" x="38" y="119">Consolidation</text>
+  <path class="rule" d="M147 114H530"/>
+  <text class="return-label" x="782" y="119" text-anchor="end">Human decision · design intent</text>
+
+  <path class="wire" d="M213 188h20m-6-4 6 4-6 4m183-4h20m-6-4 6 4-6 4"/>
+  <path class="wire intent" d="M607 188h4m4 0h4m4 0h4m-5-4 5 4-5 4"/>
+  <g>
+    <rect class="panel" x="38" y="142" width="175" height="92" rx="6"/>
+    <text class="head" x="53" y="175">Raw memory</text>
+    <text class="note" x="53" y="200">Source records</text>
+  </g>
+  <g>
+    <rect class="panel" x="235" y="142" width="175" height="92" rx="6"/>
+    <text class="head" x="250" y="175">Summary</text>
+    <text class="note" x="250" y="200">Local model drafts it</text>
+  </g>
+  <g>
+    <rect class="panel" x="432" y="142" width="175" height="92" rx="6"/>
+    <text class="head" x="447" y="175">Pattern</text>
+    <text class="note" x="447" y="200">If tagged at approval</text>
+    <text class="note" x="447" y="220">Links to sources</text>
+  </g>
+  <g>
+    <rect class="focus-panel" x="629" y="142" width="153" height="92" rx="6"/>
+    <text class="head" x="644" y="175">Principle</text>
+    <text class="note" x="644" y="200">Constitutional tag</text>
+  </g>
+  <text class="note" x="38" y="264">The approval code accepts the model’s suggested tags.</text>
+
+  <path class="rule" d="M38 290H782m-400 22v85"/>
+  <g>
+    <text class="head" x="38" y="326">Dream output</text>
+    <text class="note" x="38" y="350">REM may save a cited insight.</text>
+    <text class="note" x="38" y="372">Dream records stay out of the seed pool.</text>
+    <text class="note" x="38" y="394">nextFocus can still reorder eligible pairs.</text>
+  </g>
+  <g>
+    <text class="head" x="409" y="326">Constitutional protection</text>
+    <text class="note" x="409" y="350">principle and voice skip strength decay.</text>
+    <text class="note" x="409" y="372">Cluster scan skips either tag.</text>
+    <text class="note" x="409" y="394">NREM skips edges touching either tag.</text>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ I went back to check on CREATURE one evening. There was a dream in the journal f
 
 I'd started ForgeFrame because I kept losing the thread between conversations. Once the memories lived on my laptop, I got curious about what could happen to them while I was away. I built a sleep cycle, gave it a journal, and let it leave itself a few words about what to look for next time. CREATURE is the system I used to live with that experiment.
 
-The bit I'd start with is [the next dream](memory/src/dream-rem.ts). It takes up to five pairs from disconnected parts of memory. A focus saved at the end of the previous cycle can change their order. That small decision changes which excerpts the local model gets to read.
+The bit I'd start with is [the next dream](memory/src/dream-rem.ts). Yesterday's dream can leave a focus that changes which excerpts the model reads tonight. Its own journal entry stays out of the seed pool. I wanted it to follow up on a hunch without treating last night's guess as another observation. [What gets to stick](JUDGMENT.md)
 
 I also trained voice adapters on the same Mac. The 8B got a better validation score and still sounded wrong to me. I wrote the part that turns episodes into candidate training examples. I never connected it to the trainer. [Runs and loss curves](training/README.md)
 

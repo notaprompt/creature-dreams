@@ -1,6 +1,6 @@
 # ForgeFrame memory
 
-The engine keeps memories and their weighted relationships in SQLite. The example records three fictional observations from the cockpit’s sound map, runs the REM seed selector, then reorders its candidates with a supplied self-model snapshot. It applies your grade to the first pair. You can compare the effect of keeping and dismissing the same connection.
+The example records three fictional observations from the cockpit’s sound map, a field rule and a previous dream in SQLite. All five are in memory. The rule and dream share tags with the supplied focus, so you can see whether they make it into the shortlist. The example reorders the eligible pairs and applies your grade to the first connection.
 
 Use Node 24 and npm. From this directory run
 

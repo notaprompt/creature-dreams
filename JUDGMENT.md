@@ -1,0 +1,13 @@
+# What gets to stick
+
+In Guardian I kept seeing an assistant smooth the uncertainty out of something I'd said. The next reply would start from its version. By the third turn it was hard to say whose idea it had been. Giving that assistant a permanent memory made this a storage problem, too. [Guardian](https://campos.works/projects/guardian) · [My March notes](https://campos.works/writing/on-observation-and-identity-modeling)
+
+My sketch went from a raw note to a summary, then a pattern, then a principle. I wanted to be able to go back from a pattern to the notes that suggested it. In ForgeFrame, approving a consolidation proposal writes its summary and links to the source records. Sleep can also save a community summary on its own. A principle is a tag with consequences. The Hebbian updater skips edges touching it, and ordinary REM seed selection leaves it alone. [Consolidation](memory/src/consolidation.ts) · [Community summaries](memory/src/dream-communities.ts) · [Hebbian updates](memory/src/hebbian.ts)
+
+![The memory decisions and their limits](maps/memory-judgment.svg)
+
+The somatic part came from an ordinary experience. Something sticks because it had stakes that day. I may find out later I read it wrong. I borrowed that distinction for `charged` memories. A charged observation gets more attention in seed selection and hindsight review. It can still lead to a dream I dismiss. In the sound-map example I can keep the link between a silent recording and a blank square while leaving open whether a single field recording failed. [Valence](memory/src/valence.ts) · [Seed grades](memory/src/dream-seeding.ts) · [Hindsight](memory/src/hindsight.ts)
+
+One decision I'd change is that approving a generated summary also accepts its suggested tags. I'd give “this describes me” its own approval. I ran into the same question training the voice adapter. A model can get better at predicting my chat transcripts and still learn a way of speaking I wouldn't choose. [Approval path](memory/src/consolidation.ts) · [Voice runs](training/README.md)
+
+I drew a separate boundary around what a cloud model could see. In the agent loop, the local model writes a standalone task for `cloud.reason`. With the sound map, a useful question would be “How do field guides distinguish an unsurveyed square from a measured zero?” The nest locations can stay in the notebook. By default the worker checks the outgoing text before dispatch. The judgment kernel can raise a task's sensitivity. The tool has no argument for the memory graph or chat history, but the question itself can still say too much. [Original routing diagram](https://campos.works/creature/architecture.svg) · [System notes](https://campos.works/creature)
