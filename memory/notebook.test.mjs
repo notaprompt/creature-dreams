@@ -23,9 +23,15 @@ test('a new notebook has no records and can reopen its first dream', t => {
     'principle Ask before recording.', 'sleep', 'pairs', 'fire 1', 'quit']);
   assert.match(first, /0 records/);
   assert.match(first, /journal is empty/);
+  assert.match(first, /Saved an offline cycle record\./);
+  assert.match(first, /Selected pairs:[\s\S]*Bell rang early\.[\s\S]*Use pairs/);
+  assert.match(first, /Use pairs to review connections, or journal for the full record\./);
+  assert.doesNotMatch(first, /sleep_pressure_before:|## Graph health/);
   assert.match(first, /Kept a related edge at weight 0\.5/);
   const second = open(['journal', 'quit']);
   assert.match(second, /Cycle record only \(no generator\)/);
+  assert.match(second, /sleep_pressure_before:/);
+  assert.match(second, /## Graph health\n- Total memories: 3\n- Total edges: 0/);
   assert.match(second, /Bell rang early\./);
   assert.match(second, /Clock lost a minute\./);
   assert.doesNotMatch(second, /Ask before recording\./);
@@ -56,6 +62,10 @@ test('optional narration saves a journal and focus through the Ollama interface'
     return Response.json({ response });
   });
   await runSleep(store, 'fixture');
+  const output = console.log.mock.calls.map(call => call.arguments.join(' ')).join('\n');
+  assert.match(output, /Narrative from fixture\nA missing page could explain the gap on the map\./);
+  assert.match(output, /Selected pairs:/);
+  assert.doesNotMatch(output, /sleep_pressure_before:|## Graph health/);
   assert.deepEqual(urls, ['http://127.0.0.1:11434/api/show',
     'http://127.0.0.1:11434/api/generate', 'http://127.0.0.1:11434/api/generate']);
   const [entry] = store.listByTag('dream-journal');

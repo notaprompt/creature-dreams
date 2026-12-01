@@ -11,7 +11,7 @@ npm start
 
 At the prompt, enter `note` followed by something you observed. Use `note #topic your observation` to give it a subject. Add a second observation, then a rule of your own with `principle`. Type `pairs` to see what the REM selector puts together. Principles stay out of that pool.
 
-`sleep` runs a REM pass on eligible notes and saves a cycle record locally. For generated writing, use `sleep MODEL` with a locally installed Ollama model on `127.0.0.1:11434`. `journal` reads the latest entry and the observations it used. `journal 2` reads the previous one.
+`sleep` runs REM and shows the observations it paired. It saves an offline cycle record. For a written interpretation, use `sleep MODEL` with a locally installed Ollama model on `127.0.0.1:11434`. Type `journal` to see the full saved entry, including graph counts from the time of the cycle. `journal 2` reads the previous one.
 
 Run `pairs` again. `fire 1` keeps the first pair as a related edge at weight 0.5. With two observations, they now belong to one connected region. Add another observation to get a new pairing. `shrug 1` and `miss 1` leave the pair unconnected, so a later selection may surface it again. `list` shows recent records and graph counts. Type `quit`, restart, and your records are still there.
 
