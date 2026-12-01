@@ -1,14 +1,22 @@
 # CREATURE
 
-CREATURE was the personal computer I tried to build on my Mac. I wanted something I could leave alone for a week and come back to with a thought neither of us had on Monday.
+I wanted to leave my Mac alone for a week and come back to a thought neither of us had on Monday. CREATURE grew out of trying to make that work.
 
-It started in a chat app I built called Guardian. I'd say something I was unsure of. The assistant would say it back with confidence. A few turns later we were both working from its version. Once I gave it persistent memory, that version could outlive the conversation. I wanted to see what it had kept, where it came from, and still get a say in what it learned about me. [My notes from March](https://campos.works/writing/on-observation-and-identity-modeling)
+I started with a chat app called Guardian. I'd say something I was unsure of. The assistant would say it back with confidence. A few turns later we'd both be working from its version. Giving it a memory meant that version could still be there when I came back a month later. [My notes from March](https://campos.works/writing/on-observation-and-identity-modeling)
 
-I pulled the memory engine into ForgeFrame. CREATURE grew around it. One program read finished coding sessions. While my Mac was idle, another looked for connections between memories and kept a dream journal. Its last reflection could change what it noticed next time. In the cockpit I could open the source notes and decide whether a proposed connection was worth keeping. [Follow a session through the code](system/README.md) · [The rest of CREATURE, including the unfinished experiments](system/experiments.md)
+Later I trained a local model on my writing. Its validation loss went down. I read pairs of replies to the same prompt with the model names hidden. I recognized the voice. **It had learned how I talk to a chatbot.** Those were my words, and I'd still picked the wrong examples for the voice I wanted. That was one of three LoRAs I trained on the Mac. [Voice experiments](training/README.md)
+
+ForgeFrame was the memory engine I pulled out of Guardian. Chronicle saved findings from my coding sessions there. While my Mac was idle, CREATURE could put one beside a note from another project and write a dream about the two. Its reflection could change which pair it read first next time. In the Den I could read the sources and decide which connections to keep. I wrote an exporter for candidate training examples. The voice trainer and the dreamer stayed separate. [Follow one session through the code](system/README.md)
+
+I kept giving it more to do. Eyes had a short window onto my screen. Hands could work in a browser tab. Keeper shared out time on the machine. The spine routed work, and the frontier seam filtered what an outside model could read. All of that made me care more about a small decision in the personal Journal. It saved my words first. The model's reading went in a second record pointing back to mine. A month later I could still disagree with it. [The rest of CREATURE, including the unfinished experiments](system/experiments.md) · [What went wrong as it ran](FIELD-NOTES.md) · [What could still go wrong with a correction](SEAMS.md)
+
+## Look around the Den
+
+Open `cockpit/index.html` in a browser from a downloaded copy of the repo. The folios open a fictional sound-mapping journal. Follow the dream about a blank square on the map back to the recorder test. The winged hourglass opens the dreamer's reflection. Everything in this walkthrough works offline, with no install. [Preview the room](cockpit/den-preview.jpg) · [Cockpit notes](cockpit/README.md)
 
 ## Try it with two notes of your own
 
-Run these from a clone with Node 24 installed.
+The notebook starts empty and saves to SQLite on your machine. From the repo root, with Node 24 installed, run
 
 ```sh
 cd memory
@@ -27,12 +35,6 @@ fire 1
 list
 ```
 
-On an empty notebook, the offline cycle records the two notes it selected. Your `fire 1` adds one connection at weight 0.5. Quit and reopen it to read the saved entry with `journal`. For dream prose, `sleep MODEL` uses an installed local Ollama model. To see the room where I read the originals, open `cockpit/index.html` from the clone. That walkthrough has its own fictional journal. [Notebook commands](memory/README.md) · [The Den](cockpit/README.md)
-
-## What sleep changed
-
-Dreams changed the graph on my Mac. I also trained three local LoRAs on a separate corpus. In a blind comparison, I recognized the voice I use when I talk to a chatbot. That changed my mind about what belonged in the training set.
-
-I wrote the exporter for candidate training examples and left the trainer disconnected. [Voice runs](training/README.md) · [What went wrong in daily use](FIELD-NOTES.md) · [What gets to stick](JUDGMENT.md)
+With those two notes, `sleep` saves an offline cycle record. `fire 1` keeps the connection. You should see `3 records · 1 edge`. Quit, reopen with `npm start`, and type `journal` to see the two sources again. For a written dream, use `sleep MODEL` with an installed local Ollama model. [Notebook commands](memory/README.md)
 
 Alexander Campos
