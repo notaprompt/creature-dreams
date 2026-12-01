@@ -20,7 +20,8 @@
     { sources: ['studio-payment', 'pump-deposit'], dream: 'deposit-dream' },
     { sources: ['pilot-window', 'friday-train'], dream: 'install-dream' },
   ];
-  const dreamStages = ['Source notes', 'REM shortlist', 'Journal', 'Human review'];
+  const dreamStages = ['Source notes', 'REM shortlist', 'Dream entry', 'Human review'];
+  const grades = { fire: 'Keep connection', shrug: 'Leave open', miss: 'Dismiss' };
   const axes = ['joy', 'trust', 'fear', 'surprise', 'sadness', 'disgust', 'anger', 'anticipation'];
   const tokens = ['The', 'little', 'red', 'light', 'stayed', 'on.'];
   // Hand-drawn samples for the token scrubber. No model executes in the offline edition.
@@ -245,8 +246,8 @@
           '<h3>Keep this association?</h3>' +
           sources(pair.sources) +
           '<div class="il-controls">' +
-          ['fire', 'shrug', 'miss']
-            .map((g) => control('grade', g, { value: g, pressed: grade === g }))
+          Object.entries(grades)
+            .map(([value, label]) => control('grade', label, { value, pressed: grade === value }))
             .join('') +
           '</div><p class="il-result" role="status">' +
           (grade === 'fire'
@@ -256,7 +257,7 @@
               : grade === 'miss'
                 ? 'Dismissed. No edge added.'
                 : 'Your grade applies to the connection between these two notes.') +
-          '</p><p class="il-note">Switch grades to compare the outcomes here. In the runnable notebook, <code>fire</code> writes the edge to SQLite.</p>';
+          '</p><p class="il-note">In the SQLite notebook, <code>fire</code> saves the connection. Both source notes keep their original wording.</p>';
       }
       return (
         title(

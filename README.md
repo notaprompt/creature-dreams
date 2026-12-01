@@ -1,20 +1,26 @@
 # CREATURE
 
+**Personal memory, sleep, and local fine-tuning on my Mac.**
+
 I wanted to leave my Mac alone for a week and come back to a thought neither of us had on Monday.
 
-CREATURE kept my notes in a local memory graph, paired observations from disconnected parts of it during idle time, and used a local model to write down how they might fit together.
+| Experiment | What happened |
+| --- | --- |
+| **[Personal memory](memory/README.md#replay-a-correction)** | I kept notes and corrections in a local graph. In a replay of 48 hourly searches, an old claim came back marked current. Its correction was still in SQLite. |
+| **[Sleep](memory/README.md#run-the-fixed-example)** | While the Mac was idle, a local model read pairs of notes from different parts of the graph. A focus from one dream could change which pair it read next. |
+| **[Local fine-tuning](training/README.md)** | I ran three LoRA experiments. The 8B model’s validation loss fell. When I read the replies blind, I recognized **how I talk to a chatbot**. |
 
-**Try it.** Unzip the repo and open `cockpit/index.html`. You’re looking at Thursday morning for Sam, who runs a small studio. Ask “What changed on my train?” Follow the ticket to its amendment. Jo wanted to sit together. Sam usually reads alone. Open Sam’s profile and you can see the trouble with turning that week into a rule. This is a fictional household you can explore offline. [Download ZIP](https://github.com/notaprompt/creature-dreams/archive/refs/heads/main.zip) · [Cockpit guide](cockpit/README.md) · [Start empty with your own notes](#try-it-with-two-notes-of-your-own)
+**[Download the offline demo](https://github.com/notaprompt/creature-dreams/archive/refs/heads/main.zip)**, unzip it, and double-click **`CREATURE.html`**. Open **Sleep**, then **Dream entry**. Sam’s household and studio each paid a $1,850 deposit. Read what the dream made of that coincidence, then decide whether to keep the connection in **Human review**. Sam’s records are fictional. The training curves under **Local fine-tuning** are from my runs. [Try your own notes](#try-it-with-two-notes-of-your-own)
 
-[![Sam’s Thursday morning in the cockpit](cockpit/today-preview.jpg)](cockpit/README.md)
+[![Sam’s Thursday desk in CREATURE. Download the offline demo.](cockpit/today-preview.jpg)](https://github.com/notaprompt/creature-dreams/archive/refs/heads/main.zip)
 
-I started with a chat app called Guardian. I'd say something I was unsure of. The assistant would say it back with confidence. A few turns later we'd both be working from its version. In CREATURE's personal Journal I saved my words first. The model's reading went into a second record pointing back to mine. [My March notes](https://campos.works/writing/on-observation-and-identity-modeling)
+## Where it came from
 
-Later I trained an 8B model on examples drawn mostly from my chat history. Its validation loss went down. I read the base and tuned replies side by side with the labels hidden. I recognized the voice. **It had learned how I talk to a chatbot.** That was one of three local LoRA runs. I wrote an exporter for training examples from dreams, but never connected it to the trainer. [Training notes and loss curves](training/README.md)
+In my first chat app, Guardian, I’d say something I was unsure of. The assistant would say it back with confidence. A few turns later we’d both be working from its version. In CREATURE’s Journal I saved my words first. The model’s reading got its own record pointing back to mine. [My March notes](https://campos.works/writing/on-observation-and-identity-modeling) · [What gets to stick](JUDGMENT.md)
 
-I found another version of that problem in memory. I corrected a claim, then kept looking up the old claim alongside a related ticket. After 48 searches an hour apart, the old claim came back marked current. The correction was still sitting in the database. You can replay it on the actual engine and switch off reinforcement to see the difference. [Run the correction replay](memory/README.md#replay-a-correction) · [What gets to stick](JUDGMENT.md)
+ForgeFrame held the graph. Chronicle fed it findings from my coding sessions. When I first let a dream steer the next one, “association,” “pattern,” and “cluster” kept coming back. I had given the model graph metadata. I changed what it could read to include the tags on the actual notes. [July field notes](FIELD-NOTES.md) · [Follow one note through the system](system/README.md)
 
-Chronicle fed session findings into ForgeFrame. Recalling notes together could strengthen their connection. With self-reflection on, a focus from one dream could move a pair up the next shortlist. I could grade a fresh pair in the cockpit. The code tour follows one finding from intake through that decision. [System walkthrough](system/README.md) · [Other experiments](system/experiments.md) · [What broke](FIELD-NOTES.md) · [Cockpit rooms and original source](cockpit/README.md)
+In the Den I could read the two sources behind a proposed connection and decide whether to keep it. I wrote an exporter for training examples drawn from dreams. The voice trainer still read from a separate corpus. [Training path](SEAMS.md) · [The other experiments, including the unfinished ones](system/experiments.md)
 
 ## Try it with two notes of your own
 

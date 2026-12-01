@@ -137,14 +137,14 @@
   function lora(root) {
     room(
       root,
-      'Learning my chatbot voice',
-      'LoRA · run archive',
-      'Three local runs. The voice trainer read a separate corpus from the dream curriculum.',
+      'The 8B model learned how I talk to a chatbot',
+      'LoRA · three recorded local runs',
+      'I read the base and tuned replies with their labels hidden. I recognized the voice I use in chat. I had wanted my voice in other settings.',
       'Choose recorded training run',
     );
     reader(root, ['8B', '30B v1', '30B v2'], (i) => {
       if (i === 0)
-        return `<p class="ci-mark">Recorded run · Qwen3 8B</p><h3>The loss fell. I recognized the register.</h3>${lossPlot()}<p>With the model labels hidden, I recognized how I talk to a chatbot. I had wanted my voice in other settings. The lower loss measured prediction on the held-out text. The voice verdict was my own.</p>${ledger(
+        return `<p class="ci-mark">Recorded run · Qwen3 8B</p><h3>Validation loss fell from 3.098 to 2.575</h3>${lossPlot()}<p>The loss measured prediction on held-out conversations. The voice trainer read a separate corpus from the dream curriculum.</p>${ledger(
           [
             ['Recipe', '4-bit base · rank 8 · 8 layers · scale 2'],
             ['Result', 'I kept using the base model.'],

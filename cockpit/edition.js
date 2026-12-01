@@ -54,6 +54,12 @@
     record: 'Source record',
   };
   const rooms = Object.keys(names);
+  const todayViews = [
+    ['today', names.today],
+    ['portrait', 'Personal memory'],
+    ['dreams', 'Sleep'],
+    ['lora', 'Local fine-tuning'],
+  ];
   const esc = (value) =>
     String(value ?? '').replace(
       /[&<>"']/g,
@@ -137,13 +143,13 @@
   const editionNav = (items, currentId) =>
     items
       .map(
-        (id) =>
+        ([id, label]) =>
           '<a href="#' +
           id +
           '"' +
           (id === currentId ? ' aria-current="page"' : '') +
           '>' +
-          esc(names[id]) +
+          esc(label) +
           '</a>',
       )
       .join('');
@@ -511,7 +517,8 @@
             ? 'Spring 2027 · speculative replay'
             : 'Sam’s week');
       $('room-title').textContent = names[current];
-      $('room-tabs').innerHTML = editionNav(parent.slice(1), current);
+      const views = current === 'today' ? todayViews : parent.slice(1).map(id => [id, names[id]]);
+      $('room-tabs').innerHTML = editionNav(views, current);
       content.replaceChildren();
       if(current==='today') cleanup=window.CreatureToday.mount(content,records);
       else if(current==='voice') cleanup=window.CreatureVoice.mount(content,records,{compact:false});
